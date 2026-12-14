@@ -40,13 +40,6 @@
     ],
     "extraResources": [
       {
-        "from": "resources/python",
-        "to": "resources/python",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
         "from": "resources/runner.py",
         "to": "resources/runner.py"
       }
@@ -64,6 +57,15 @@
       "icon": "src/image/PyKNW.ico",
       "target": [
         "nsis"
+      ],
+      "extraResources": [
+        {
+          "from": "resources/python",
+          "to": "resources/python",
+          "filter": [
+            "**/*"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -71,6 +73,13 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
+    },
+    "linux": {
+      "icon": "src/image/PyKNW.png",
+      "category": "Utility",
+      "target": [
+        "AppImage"
+      ]
     }
   },
   "devDependencies": {

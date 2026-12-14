@@ -1,4 +1,4 @@
-// PyKNW Studio - Application Controller
+// PyKNW Studio - アプリケーションコントローラー
 let editor = null;
 let tabs = [];
 let activeTabId = null;
@@ -6,18 +6,13 @@ let tabCounter = 1;
 let isRunning = false;
 let isDockRight = false;
 
-// Zoom configuration
+// ズーム設定
 const DEFAULT_FONT_SIZE = 14;
 const DEFAULT_CONSOLE_FONT_SIZE = 12.5;
 let currentFontSize = DEFAULT_FONT_SIZE;
 let currentConsoleFontSize = DEFAULT_CONSOLE_FONT_SIZE;
 
-// Security: In-Memory Internal Clipboard State & History
-let internalClipboard = null;
-const internalClipboardHistory = new Set();
-let isPasting = false;
-
-// Product Name Synchronization (Single Source of Truth from package.json)
+// 製品名の同期（package.json を唯一の情報源とします）
 let APP_PRODUCT_NAME = 'KNW-Py';
 
 async function syncAppInfo() {
@@ -38,7 +33,7 @@ async function syncAppInfo() {
 
 syncAppInfo();
 
-// UI Elements
+// UI 要素
 const workspaceContainer = document.getElementById('workspaceContainer');
 const tabsContainer = document.getElementById('tabsContainer');
 const btnNewTab = document.getElementById('btnNewTab');
@@ -67,18 +62,17 @@ const editorCursorEl = document.getElementById('editorCursor');
 const editorZoomEl = document.getElementById('editorZoom');
 const tabCountStatusEl = document.getElementById('tabCountStatus');
 const appVersionStatus = document.getElementById('appVersionStatus');
-const tamperBanner = document.getElementById('tamperBanner');
-const tamperReasonText = document.getElementById('tamperReasonText');
 const panelResizer = document.getElementById('panelResizer');
+const tamperBanner = document.getElementById('tamperBanner');
 
-// Window Control Elements
+// ウィンドウ操作要素
 const winMinBtn = document.getElementById('winMinBtn');
 const winMaxBtn = document.getElementById('winMaxBtn');
 const winMaxIcon = document.getElementById('winMaxIcon');
 const winCloseBtn = document.getElementById('winCloseBtn');
 
 // ==========================================
-// Theme Management (Dark / Light Theme Toggle)
+// テーマ管理（ダーク／ライトテーマの切り替え）
 // ==========================================
 let currentTheme = localStorage.getItem('pyknw_theme') || 'dark';
 
@@ -113,19 +107,19 @@ function toggleTheme() {
   applyTheme(currentTheme === 'light' ? 'dark' : 'light');
 }
 
-// Apply saved theme immediately for fast load
+// 読み込みを高速化するため、保存済みのテーマをすぐに適用します。
 applyTheme(currentTheme);
 
 // ==========================================
-// Initialize Monaco Editor & Application
+// Monaco エディターとアプリケーションを初期化します。
 // ==========================================
 require.config({ paths: { vs: '../../node_modules/monaco-editor/min/vs' } });
 
 require(['vs/editor/editor.main'], function () {
-  // 1. Register .pyknw with Python Language Server
+  // 1. Python Language Server に .pyknw を登録します。
   monaco.languages.register({ id: 'python', extensions: ['.py', '.pyknw'], aliases: ['PyKNW', 'pyknw'] });
 
-  // 2. Create Monaco Editor instance
+  // 2. Monaco エディターのインスタンスを作成します。
   editor = monaco.editor.create(document.getElementById('editorContainer'), {
     theme: currentTheme === 'light' ? 'vs' : 'vs-dark',
     automaticLayout: true,
@@ -136,7 +130,7 @@ require(['vs/editor/editor.main'], function () {
     tabSize: 4,
     renderLineHighlight: 'all',
     bracketPairColorization: { enabled: true },
-    mouseWheelZoom: false, // Handled directly by our unified zoom controller
+    mouseWheelZoom: false, // 統合ズームコントローラーで直接処理します。
     unicodeHighlight: {
       invisibleCharacters: true,
       ambiguousCharacters: true,
@@ -145,21 +139,18 @@ require(['vs/editor/editor.main'], function () {
     }
   });
 
-  // Track cursor position
+  // カーソル位置を追跡します。
   editor.onDidChangeCursorPosition((e) => {
     editorCursorEl.textContent = `บรรทัด ${e.position.lineNumber}, คอลัมน์ ${e.position.column}`;
   });
 
-  // Setup Anti-External Paste Security
-  setupClipboardShield();
-
-  // Setup Keyboard Shortcuts (Hotkeys)
+  // キーボードショートカットを設定します。
   setupShortcuts();
 
-  // Setup Window Controls (Frameless Titlebar)
+  // ウィンドウ操作を設定します（フレームレスタイトルバー）。
   setupWindowControls();
 
-  // Setup Editor Context Menu: Clean Stray Thai Marks
+  // エディターのコンテキストメニューを設定します：不要なタイ語記号の除去
   editor.addAction({
     id: 'pyknw-clean-thai-marks',
     label: 'ลบสระ/วรรณยุกต์ไทยที่มองไม่เห็น (Clean Stray Thai Marks)',
@@ -171,7 +162,7 @@ require(['vs/editor/editor.main'], function () {
     run: () => cleanCurrentTabThaiMarks()
   });
 
-  // Setup Editor Context Menu (Right-Click Actions: Zoom In, Out, Reset)
+  // エディターのコンテキストメニューを設定します（右クリック操作：拡大、縮小、リセット）。
   editor.addAction({
     id: 'pyknw-zoom-in',
     label: 'ขยายหน้าโค้ด (Zoom In)',
@@ -196,7 +187,7 @@ require(['vs/editor/editor.main'], function () {
     run: () => resetZoom()
   });
 
-  // Create initial demo tab
+  // 最初のデモタブを作成します。
   const sampleCode = `# ${APP_PRODUCT_NAME} - โปรแกรมเขียนโค้ดภาษา Python (.pyknw)
 # ทำงานได้ทันทีโดยไม่ต้องติดตั้ง Python ลงในเครื่อง
 # ----------------------------------------------------
@@ -213,9 +204,9 @@ if __name__ == "__main__":
 });
 
 // ==========================================
-// Multi-Tab Management
+// マルチタブ管理
 // ==========================================
-function createTab(title, content = '', filePath = null, isTampered = false, tamperedReason = null) {
+function createTab(title, content = '', filePath = null) {
   const tabId = `tab_${Date.now()}_${tabCounter++}`;
   const uri = monaco.Uri.parse(`inmemory://pyknw/${tabId}/${title}`);
   const model = monaco.editor.createModel(content, 'python', uri);
@@ -227,8 +218,6 @@ function createTab(title, content = '', filePath = null, isTampered = false, tam
     model: model,
     viewState: null,
     isDirty: false,
-    isTampered: !!isTampered,
-    tamperedReason: tamperedReason || null,
     thaiDecorationIds: []
   };
 
@@ -280,32 +269,10 @@ function switchTab(tabId) {
 }
 
 function updateTamperStatus() {
-  const currentTab = getCurrentTab();
-  if (!tamperBanner) return;
-
-  if (currentTab && currentTab.isTampered) {
-    tamperBanner.style.display = 'flex';
-    if (tamperReasonText) {
-      const teacherNote = isTeacherMode ? '[โหมดครูผู้สอน: ปลดล็อกการรันและบันทึก] ' : '';
-      tamperReasonText.textContent = teacherNote + (currentTab.tamperedReason || 'ไฟล์นี้ไม่ผ่านการตรวจสอบลายเซ็นความปลอดภัย ปุ่ม [ รัน ] ถูกระงับการใช้งาน');
-    }
-    if (btnRunStop) {
-      if (isTeacherMode) {
-        btnRunStop.classList.remove('blocked');
-        btnRunStop.title = 'รันไฟล์ปัจจุบัน (โหมดครูผู้สอนอนุญาต)';
-      } else {
-        btnRunStop.classList.add('blocked');
-        btnRunStop.title = 'ปุ่มรันถูกระงับ: ตรวจพบการแก้ไขหรือวางโค้ดจาก Notepad';
-      }
-    }
-  } else {
-    tamperBanner.style.display = 'none';
-    if (btnRunStop && !isRunning) {
-      btnRunStop.classList.remove('blocked');
-      btnRunStop.title = 'รันไฟล์ปัจจุบัน (F5 หรือ Ctrl+Enter)';
-    }
+  if (tamperBanner) tamperBanner.style.display = 'none';
+  if (btnRunStop && !isRunning) {
+    btnRunStop.title = 'รันไฟล์ปัจจุบัน (F5 หรือ Ctrl+Enter)';
   }
-
   if (editor) editor.layout();
 }
 
@@ -357,7 +324,7 @@ async function closeTab(tabId, e) {
 }
 
 // ==========================================
-// Tab Drag and Drop Controller (Pointer/Mouse Engine)
+// タブのドラッグ＆ドロップ制御（ポインター／マウスエンジン）
 // ==========================================
 let tabDragState = null;
 let justFinishedTabDrag = false;
@@ -410,7 +377,7 @@ function initTabDragController() {
     const lastTabEl = tabElements[tabElements.length - 1];
     const lastTabRect = lastTabEl.getBoundingClientRect();
 
-    // If mouse is to the right of the last tab (including empty space of tab bar)
+    // マウスが最後のタブより右側（タブバーの空白部分を含む）にある場合
     if (e.clientX >= lastTabRect.right) {
       tabDragState.targetTabId = lastTabEl.dataset.tabId;
       tabDragState.insertPosition = 'after';
@@ -420,7 +387,7 @@ function initTabDragController() {
       return;
     }
 
-    // If mouse is to the left of the first tab
+    // マウスが最初のタブより左側にある場合
     const firstTabEl = tabElements[0];
     const firstTabRect = firstTabEl.getBoundingClientRect();
     if (e.clientX <= firstTabRect.left) {
@@ -432,7 +399,7 @@ function initTabDragController() {
       return;
     }
 
-    // Otherwise, find which tab the mouse is over
+    // それ以外の場合、マウスがどのタブ上にあるかを調べます。
     for (let i = 0; i < tabElements.length; i++) {
       const el = tabElements[i];
       const rect = el.getBoundingClientRect();
@@ -508,8 +475,7 @@ function renderTabs() {
 
   tabs.forEach(tab => {
     const tabEl = document.createElement('div');
-    const tamperedClass = tab.isTampered ? 'tampered' : '';
-    tabEl.className = `code-tab ${tab.id === activeTabId ? 'active' : ''} ${tab.isDirty ? 'dirty' : ''} ${tamperedClass}`;
+    tabEl.className = `code-tab ${tab.id === activeTabId ? 'active' : ''} ${tab.isDirty ? 'dirty' : ''}`;
     tabEl.dataset.tabId = tab.id;
 
     tabEl.addEventListener('mousedown', (e) => handleTabMouseDown(e, tab, tabEl));
@@ -521,12 +487,7 @@ function renderTabs() {
 
     const iconSpan = document.createElement('span');
     iconSpan.className = 'tab-file-icon';
-    if (tab.isTampered) {
-      iconSpan.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
-      tabEl.title = `ตรวจพบการแก้ไขจากโปรแกรมภายนอก: ${tab.tamperedReason || 'Notepad'}`;
-    } else {
-      iconSpan.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
-    }
+    iconSpan.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`;
 
     const titleSpan = document.createElement('span');
     titleSpan.className = 'tab-title';
@@ -555,7 +516,7 @@ function renderTabs() {
 
   tabCountStatusEl.textContent = `เปิดอยู่ ${tabs.length} แท็บ`;
 
-  // Synchronize unsaved status with main process for quit protection
+  // 終了時の保護のため、未保存状態をメインプロセスと同期します。
   if (window.pyknwAPI && window.pyknwAPI.setUnsavedStatus) {
     const dirtyList = tabs.filter(t => t.isDirty).map(t => t.title);
     window.pyknwAPI.setUnsavedStatus(dirtyList);
@@ -576,7 +537,7 @@ function updateTitleBar() {
 }
 
 // ==========================================
-// Zoom Controls (Unified Source of Truth)
+// ズーム操作（単一の基準で一元管理）
 // ==========================================
 let zoomToastTimeout = null;
 let currentZoomToast = null;
@@ -608,7 +569,7 @@ function showZoomToast(message) {
   }, 1200);
 }
 
-// Editor Zoom (Ctrl + Plus, Ctrl + Minus, Ctrl + 0, or Ctrl + Scroll)
+// エディターのズーム（Ctrl + Plus、Ctrl + Minus、Ctrl + 0、または Ctrl + スクロール）
 function zoomIn() {
   currentFontSize = Math.min(36, currentFontSize + 1);
   if (editor) editor.updateOptions({ fontSize: currentFontSize });
@@ -630,7 +591,7 @@ function resetZoom() {
   showZoomToast('ขยายหน้าโค้ด: 100%');
 }
 
-// Console Zoom - Controlled independently
+// コンソールのズーム（独立して制御）
 function applyConsoleZoom() {
   if (outputBody) {
     outputBody.style.fontSize = `${currentConsoleFontSize}px`;
@@ -657,7 +618,7 @@ function updateZoomUI() {
 }
 
 // ==========================================
-// Thai Stray / Invisible Mark Detection & Cleanup
+// タイ語の不要な記号／不可視文字の検出と除去
 // ==========================================
 const THAI_CONSONANTS_REGEX = /[\u0E01-\u0E2E]/;
 
@@ -714,7 +675,7 @@ function scanStrayThaiMarks(code) {
       continue;
     }
 
-    // String / comment tracking
+    // 文字列／コメントの追跡
     if (!inSingleQuote && !inDoubleQuote && !inTripleSingle && !inTripleDouble) {
       if (ch === '#') {
         inComment = true;
@@ -763,7 +724,7 @@ function scanStrayThaiMarks(code) {
       continue;
     }
 
-    // Outside strings and comments
+    // 文字列およびコメントの外側
     if (!inSingleQuote && !inDoubleQuote && !inTripleSingle && !inTripleDouble && !inComment) {
       const markInfo = THAI_COMBINING_MARKS[ch];
       if (markInfo) {
@@ -797,7 +758,7 @@ function checkStrayThaiMarksForTab(tab) {
   const code = model.getValue();
   const strayMarks = scanStrayThaiMarks(code);
 
-  // 1. Monaco Markers (Red wavy underline + hover tooltip)
+  // 1. Monaco マーカー（赤い波線とホバーツールチップ）
   const markers = strayMarks.map(mark => ({
     severity: monaco.MarkerSeverity.Error,
     message: `พบสระหรือวรรณยุกต์ภาษาไทยตกค้าง: '${mark.name}' (U+${mark.hex}) ซึ่งมองไม่เห็นใน Editor กรุณาลบออก หรือคลิกขวาเลือก 'ลบสระ/วรรณยุกต์ไทยที่มองไม่เห็น'`,
@@ -808,7 +769,7 @@ function checkStrayThaiMarksForTab(tab) {
   }));
   monaco.editor.setModelMarkers(model, 'pyknw-thai-checker', markers);
 
-  // 2. Monaco Delta Decorations (Visual Badge [◌่] on zero-width character)
+  // 2. Monaco 差分装飾（ゼロ幅文字上の視覚的バッジ [◌่]）
   const newDecorations = strayMarks.map(mark => ({
     range: new monaco.Range(mark.line, mark.col, mark.line, mark.col + 1),
     options: {
@@ -842,7 +803,7 @@ function cleanCurrentTabThaiMarks() {
     return;
   }
 
-  // Create edits in reverse order so character offsets/ranges remain valid
+  // 文字オフセットと範囲を維持するため、編集を逆順に作成します。
   const edits = strayMarks.map(mark => ({
     range: new monaco.Range(mark.line, mark.col, mark.line, mark.col + 1),
     text: ''
@@ -857,291 +818,7 @@ function cleanCurrentTabThaiMarks() {
 }
 
 // ==========================================
-// Anti-External Copy-Paste Security System
-// ==========================================
-function normalizeClipboardText(text) {
-  if (typeof text !== 'string') return '';
-  return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-}
-
-function registerInternalClipboard(text) {
-  if (!text || typeof text !== 'string') return;
-  internalClipboard = text;
-  const norm = normalizeClipboardText(text);
-  internalClipboardHistory.add(norm);
-  const trimmed = norm.trim();
-  if (trimmed) {
-    internalClipboardHistory.add(trimmed);
-  }
-
-  // Prevent unbounded growth of history set
-  if (internalClipboardHistory.size > 150) {
-    const it = internalClipboardHistory.values();
-    internalClipboardHistory.delete(it.next().value);
-  }
-}
-
-function isInternalClipboard(text) {
-  if (!text || typeof text !== 'string') return false;
-  const norm = normalizeClipboardText(text);
-  if (internalClipboard !== null && normalizeClipboardText(internalClipboard) === norm) {
-    return true;
-  }
-  if (internalClipboardHistory.has(norm)) {
-    return true;
-  }
-  const trimmed = norm.trim();
-  if (trimmed && internalClipboardHistory.has(trimmed)) {
-    return true;
-  }
-  return false;
-}
-
-async function getSysClipboardText() {
-  try {
-    if (window.pyknwAPI && window.pyknwAPI.readClipboard) {
-      const text = await window.pyknwAPI.readClipboard();
-      if (typeof text === 'string') return text;
-    }
-  } catch (err) {
-    console.warn('Native clipboard read error:', err);
-  }
-
-  try {
-    if (navigator.clipboard && navigator.clipboard.readText) {
-      return await navigator.clipboard.readText();
-    }
-  } catch (err) {
-    console.warn('Navigator clipboard read error:', err);
-  }
-
-  return '';
-}
-
-let isSelfPasting = false;
-
-function executeEditorPaste(text, editSource = 'internal-paste') {
-  if (!editor) return;
-  isSelfPasting = true;
-  try {
-    const selection = editor.getSelection() || new monaco.Range(1, 1, 1, 1);
-
-    editor.pushUndoStop();
-    editor.executeEdits(editSource, [{
-      range: selection,
-      text: text,
-      forceMoveMarkers: true
-    }]);
-    editor.pushUndoStop();
-
-    // Move cursor to the end of the pasted text
-    const normalized = normalizeClipboardText(text);
-    const lines = normalized.split('\n');
-    const endLineNumber = selection.startLineNumber + lines.length - 1;
-    const endColumn = lines.length === 1
-      ? selection.startColumn + lines[0].length
-      : lines[lines.length - 1].length + 1;
-
-    const newSelection = new monaco.Selection(endLineNumber, endColumn, endLineNumber, endColumn);
-    editor.setSelection(newSelection);
-    editor.revealPosition(new monaco.Position(endLineNumber, endColumn));
-    editor.focus();
-  } finally {
-    setTimeout(() => {
-      isSelfPasting = false;
-    }, 60);
-  }
-}
-
-function setupClipboardShield() {
-  // Global Window Copy/Cut listener (captures any copy action within the app window)
-  const captureWindowCopy = () => {
-    setTimeout(async () => {
-      const text = await getSysClipboardText();
-      if (text) {
-        registerInternalClipboard(text);
-      }
-    }, 20);
-  };
-
-  window.addEventListener('copy', captureWindowCopy, true);
-  window.addEventListener('cut', captureWindowCopy, true);
-
-  // 1. Monaco Action Interceptor: Catches right-click Context Menu "Paste" directly
-  if (editor && typeof editor.trigger === 'function') {
-    const originalTrigger = editor.trigger.bind(editor);
-    editor.trigger = function (source, handlerId, payload) {
-      if (handlerId === 'paste') {
-        const textToPaste = (payload && payload.text) || '';
-
-        // If paste was initiated by our own protected paste executor, pass through
-        if (isSelfPasting) {
-          return originalTrigger(source, handlerId, payload);
-        }
-
-        // Teacher Mode: allow external paste
-        if (isTeacherMode) {
-          if (textToPaste) registerInternalClipboard(textToPaste);
-          showToast('วางโค้ดจากภายนอกสำเร็จ (โหมดครูผู้สอน)', 'success', 1500);
-          return originalTrigger(source, handlerId, payload);
-        }
-
-        // Student Mode: check against internal clipboard
-        if (textToPaste && isInternalClipboard(textToPaste)) {
-          showToast('วางข้อความที่คัดลอกจากภายในสำเร็จ', 'success', 1500);
-          return originalTrigger(source, handlerId, payload);
-        } else {
-          showToast('การวางถูกบล็อก: ไม่อนุญาตให้วางข้อความที่คัดลอกมาจากภายนอก', 'warning', 3500);
-          return; // Cancel paste completely
-        }
-      }
-      return originalTrigger(source, handlerId, payload);
-    };
-  }
-
-  // 2. Monaco onDidPaste Fallback Watchdog (Guarantees zero leakage)
-  if (editor && typeof editor.onDidPaste === 'function') {
-    editor.onDidPaste((e) => {
-      if (isSelfPasting || isTeacherMode) return;
-      const model = editor.getModel();
-      if (!model) return;
-      const pastedText = model.getValueInRange(e.range);
-      if (!pastedText) return;
-
-      if (!isInternalClipboard(pastedText)) {
-        // Immediately undo/erase unauthorized external paste
-        editor.executeEdits('revert-unauthorized-paste', [{
-          range: e.range,
-          text: '',
-          forceMoveMarkers: true
-        }]);
-        showToast('การวางถูกบล็อก: ไม่อนุญาตให้วางข้อความที่คัดลอกมาจากภายนอก', 'warning', 3500);
-      }
-    });
-  }
-
-  // 3. Monaco Keyboard interception (Ctrl+C, Ctrl+X, Ctrl+V, Shift+Insert)
-  editor.onKeyDown((e) => {
-    const isCtrlOrCmd = e.ctrlKey || e.metaKey;
-    const isKeyC = e.keyCode === monaco.KeyCode.KeyC || (e.browserEvent && e.browserEvent.code === 'KeyC');
-    const isKeyX = e.keyCode === monaco.KeyCode.KeyX || (e.browserEvent && e.browserEvent.code === 'KeyX');
-    const isKeyV = e.keyCode === monaco.KeyCode.KeyV || (e.browserEvent && e.browserEvent.code === 'KeyV');
-    const isShiftInsert = e.shiftKey && (e.keyCode === monaco.KeyCode.Insert || (e.browserEvent && e.browserEvent.code === 'Insert'));
-
-    // Capture Copy (Ctrl+C) or Cut (Ctrl+X)
-    if (isCtrlOrCmd && (isKeyC || isKeyX)) {
-      const selection = editor.getSelection();
-      if (selection && !selection.isEmpty()) {
-        const selectedText = editor.getModel().getValueInRange(selection);
-        if (selectedText) {
-          registerInternalClipboard(selectedText);
-        }
-      } else {
-        // Line copy when no text is selected
-        const pos = editor.getPosition();
-        if (pos) {
-          const lineContent = editor.getModel().getLineContent(pos.lineNumber);
-          registerInternalClipboard(lineContent);
-          registerInternalClipboard(lineContent + '\n');
-          registerInternalClipboard(lineContent + '\r\n');
-        }
-      }
-
-      // Confirm with OS clipboard once Monaco writes to it
-      setTimeout(async () => {
-        const text = await getSysClipboardText();
-        if (text) registerInternalClipboard(text);
-      }, 25);
-    }
-
-    // Capture Paste (Ctrl+V or Shift+Insert)
-    if ((isCtrlOrCmd && isKeyV) || isShiftInsert) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleProtectedPaste();
-    }
-  });
-
-  // 4. Capture native DOM paste events on window and container
-  const handleNativePasteEvent = (e) => {
-    if (editor && (editor.hasTextFocus() || editor.hasWidgetFocus() || document.activeElement?.closest('#editorContainer'))) {
-      e.preventDefault();
-      e.stopPropagation();
-      handleProtectedPaste();
-    }
-  };
-
-  window.addEventListener('paste', handleNativePasteEvent, true);
-  const container = document.getElementById('editorContainer');
-  if (container) {
-    container.addEventListener('paste', handleNativePasteEvent, true);
-  }
-
-  // 5. Block External Drag & Drop (Unless Teacher Mode is on)
-  window.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    if (isTeacherMode) {
-      e.dataTransfer.dropEffect = 'copy';
-    } else {
-      e.dataTransfer.dropEffect = 'none';
-    }
-  });
-
-  window.addEventListener('drop', (e) => {
-    e.preventDefault();
-    if (isTeacherMode && e.dataTransfer) {
-      const droppedText = e.dataTransfer.getData('text');
-      if (droppedText && editor) {
-        registerInternalClipboard(droppedText);
-        const position = editor.getPosition();
-        editor.executeEdits('teacher-drop', [{
-          range: new monaco.Range(position.lineNumber, position.column, position.lineNumber, position.column),
-          text: droppedText,
-          forceMoveMarkers: true
-        }]);
-        showToast('ลากวางโค้ดสำเร็จ (โหมดครูผู้สอน)', 'success', 1500);
-        return;
-      }
-    }
-    showToast('การวางถูกบล็อก: ไม่อนุญาตให้ลากวางโค้ดจากภายนอก', 'warning');
-  });
-}
-
-async function handleProtectedPaste() {
-  if (isPasting) return;
-  isPasting = true;
-
-  try {
-    const clipboardText = await getSysClipboardText();
-    if (!clipboardText) return;
-
-    // โหมดครูผู้สอน: อนุญาตให้วางโค้ดจากภายนอกได้โดยตรง
-    if (isTeacherMode) {
-      registerInternalClipboard(clipboardText);
-      executeEditorPaste(clipboardText, 'teacher-paste');
-      showToast('วางโค้ดจากภายนอกสำเร็จ (โหมดครูผู้สอน)', 'success', 1500);
-      return;
-    }
-
-    // โหมดนักเรียน: ตรวจสอบว่าคัดลอกจากภายในโปรแกรมหรือไม่
-    if (isInternalClipboard(clipboardText)) {
-      executeEditorPaste(clipboardText, 'internal-paste');
-      showToast('วางข้อความที่คัดลอกจากภายในสำเร็จ', 'success', 1500);
-    } else {
-      showToast('การวางถูกบล็อก: ไม่อนุญาตให้วางข้อความที่คัดลอกมาจากภายนอก', 'warning', 3500);
-    }
-  } catch (err) {
-    console.error('Failed to handle protected paste:', err);
-    showToast('ไม่สามารถตรวจสอบคลิปบอร์ดได้', 'warning');
-  } finally {
-    setTimeout(() => {
-      isPasting = false;
-    }, 120);
-  }
-}
-
-// ==========================================
-// Console Layout Toggle (Bottom vs Right Side)
+// コンソールレイアウトの切り替え（下部／右側）
 // ==========================================
 function toggleConsoleLayout() {
   isDockRight = !isDockRight;
@@ -1167,7 +844,7 @@ function toggleConsoleLayout() {
 
 let isResizing = false;
 
-panelResizer.addEventListener('mousedown', (e) => {
+if (panelResizer) panelResizer.addEventListener('mousedown', (e) => {
   isResizing = true;
   panelResizer.classList.add('dragging');
   document.body.style.cursor = isDockRight ? 'ew-resize' : 'ns-resize';
@@ -1195,14 +872,14 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => {
   if (isResizing) {
     isResizing = false;
-    panelResizer.classList.remove('dragging');
+    if (panelResizer) panelResizer.classList.remove('dragging');
     document.body.style.cursor = 'default';
     if (editor) editor.layout();
   }
 });
 
 // ==========================================
-// Custom Window Controls (Frameless Titlebar)
+// カスタムウィンドウ操作（フレームレスタイトルバー）
 // ==========================================
 function setupWindowControls() {
   winMinBtn.addEventListener('click', () => window.pyknwAPI.minimizeWindow());
@@ -1228,7 +905,7 @@ function updateMaxIcon(isMax) {
 }
 
 // ==========================================
-// Step Execution & Line Highlight Configuration
+// ステップ実行と行ハイライトの設定
 // ==========================================
 const SPEED_OPTIONS = [
   { label: 'หน่วง: 0.3วิ', delay: 0.3 },
@@ -1271,21 +948,14 @@ function cycleTraceSpeed() {
 }
 
 // ==========================================
-// Python Execution
+// Python の実行
 // ==========================================
 async function runCode() {
   if (isRunning) return;
   const currentTab = getCurrentTab();
   if (!currentTab) return;
 
-  // ตรวจจับการทุจริต: ไม่อนุญาตให้รันโค้ดที่แอบแก้ไขหรือนำเข้าจากภายนอก (ยกเว้นโหมดครูผู้สอน)
-  if (currentTab.isTampered && !isTeacherMode) {
-    showToast('ไม่อนุญาตให้รันโค้ด: ตรวจพบว่าไฟล์นี้ถูกสร้างหรือแก้ไขจากภายนอก (Notepad)', 'warning', 4500);
-    updateTamperStatus();
-    return;
-  }
-
-  // บังคับบันทึกไฟล์ก่อนสั่งรันเสมอ (ถ้าเคยเซฟแล้วจะเซฟทับทันที ถ้ายังไม่เคยเซฟจะถามปลายทาง)
+  // 実行前に必ずファイルを保存します（保存済みの場合は上書きし、未保存の場合は保存先を確認します）。
   const saved = await saveCurrentFile(false);
   if (!saved) {
     showToast('กรุณาบันทึกไฟล์ก่อนสั่งรันโค้ด', 'warning', 2500);
@@ -1300,10 +970,10 @@ async function runCode() {
 
   isRunning = true;
   
-  // Enable interactive input field for python input()
+  // Python の input() 用の対話型入力欄を有効にします。
   setConsoleInputState(true);
 
-  // Update unified Run/Stop button to Stop mode
+  // 統合された実行／停止ボタンを停止モードに切り替えます。
   if (btnRunStop) {
     btnRunStop.className = 'tool-btn btn-stop';
     btnRunStop.title = 'หยุดการทำงาน (Stop)';
@@ -1339,7 +1009,7 @@ function onExecutionFinished(code, elapsed) {
   isRunning = false;
   setConsoleInputState(false);
 
-  // Restore unified Run/Stop button to Run mode
+  // 統合された実行／停止ボタンを実行モードに戻します。
   if (btnRunStop) {
     btnRunStop.className = 'tool-btn btn-run';
     btnRunStop.title = 'รันไฟล์ปัจจุบัน (F5 หรือ Ctrl+Enter)';
@@ -1351,7 +1021,7 @@ function onExecutionFinished(code, elapsed) {
     clearHighlightLine();
     appendOutput(`\nการทำงานเสร็จสิ้นสมบูรณ์ (รหัส: ${code}) ใช้เวลา ${elapsed} วินาที\n`, 'exit-success');
   } else {
-    // If execution exited with error, turn the error line to RED highlight
+    // エラーで実行が終了した場合、該当行を赤くハイライトします。
     if (lastExecutedLine) {
       highlightLine(lastExecutedLine, true);
     }
@@ -1359,21 +1029,21 @@ function onExecutionFinished(code, elapsed) {
   }
 }
 
-// IPC Listeners
+// IPC リスナー
 window.pyknwAPI.onStep(line => highlightLine(line));
 window.pyknwAPI.onStdout(text => appendOutput(text, 'stdout'));
 window.pyknwAPI.onStderr(text => appendOutput(text, 'stderr'));
 window.pyknwAPI.onExit(({ code, elapsed }) => onExecutionFinished(code, elapsed));
 
-// App opened with a file from OS
+// OS からファイルを指定してアプリが起動された場合
 window.pyknwAPI.onFileOpenedByOS((data) => {
   if (data && data.filePath) {
-    createTab(getFileName(data.filePath), data.content, data.filePath, data.isTampered, data.tamperedReason);
+    createTab(getFileName(data.filePath), data.content, data.filePath);
   }
 });
 
 // ==========================================
-// File Management
+// ファイル管理
 // ==========================================
 function newFileTab() {
   createTab(`ไฟล์ใหม่-${tabCounter}.pyknw`, '# โค้ดภาษา Python (.pyknw)\n\n');
@@ -1386,11 +1056,9 @@ async function openFiles() {
     fileList.forEach(item => {
       const existing = tabs.find(t => t.filePath === item.filePath);
       if (existing) {
-        existing.isTampered = !!item.isTampered;
-        existing.tamperedReason = item.tamperedReason || null;
         switchTab(existing.id);
       } else {
-        createTab(getFileName(item.filePath), item.content, item.filePath, item.isTampered, item.tamperedReason);
+        createTab(getFileName(item.filePath), item.content, item.filePath);
       }
     });
   }
@@ -1400,24 +1068,12 @@ async function saveCurrentFile(forceSaveAs = false) {
   const currentTab = getCurrentTab();
   if (!currentTab) return false;
 
-  // ป้องกันการบันทึกทับเพื่อฟอกขาวโค้ดที่แอบแก้ไขจาก Notepad (ยกเว้นโหมดครูผู้สอน)
-  if (currentTab.isTampered && !isTeacherMode) {
-    showToast('ไม่อนุญาตให้บันทึกไฟล์นี้: ตรวจพบว่าไฟล์ถูกดัดแปลงจาก Notepad กรุณาสร้างแท็บไฟล์ใหม่เพื่อเขียนโค้ดด้วยตนเอง', 'warning', 5000);
-    return false;
-  }
-
-  // หากเป็นโหมดครูผู้สอน ให้ปลดล็อกสถานะดัดแปลงเพื่อสร้างลายเซ็นใหม่
-  if (isTeacherMode && currentTab.isTampered) {
-    currentTab.isTampered = false;
-    currentTab.tamperedReason = null;
-  }
-
   const content = currentTab.model.getValue();
 
   if (!currentTab.filePath || forceSaveAs) {
     const defaultName = currentTab.filePath ? getFileName(currentTab.filePath) : currentTab.title;
     const selectedPath = await window.pyknwAPI.saveFileDialog(defaultName);
-    if (!selectedPath) return false; // ผู้ใช้กดยกเลิก
+    if (!selectedPath) return false; // ユーザーがキャンセルしました。
     currentTab.filePath = selectedPath;
     currentTab.title = getFileName(selectedPath);
   }
@@ -1427,7 +1083,7 @@ async function saveCurrentFile(forceSaveAs = false) {
   renderTabs();
   updateTitleBar();
   updateTamperStatus();
-  showToast(`บันทึกไฟล์ ${currentTab.title} เรียบร้อย (สร้างลายเซ็นความปลอดภัยแล้ว)`, 'success');
+  showToast(`บันทึกไฟล์ ${currentTab.title} เรียบร้อย`, 'success');
   return true;
 }
 
@@ -1436,7 +1092,7 @@ function getFileName(pathStr) {
 }
 
 // ==========================================
-// Output & Interactive Console Input Helpers
+// 出力と対話型コンソール入力の補助機能
 // ==========================================
 function appendOutput(text, type = 'stdout') {
   const lastElem = outputBody.lastElementChild;
@@ -1471,7 +1127,7 @@ function setConsoleInputState(enabled) {
 
   if (enabled) {
     consoleInput.placeholder = 'พิมพ์ข้อมูลที่นี่ แล้วกด Enter หรือคลิก [ส่ง] เพื่อส่งให้คำสั่ง input()...';
-    // Automatically focus the input box so the user can type immediately
+    // ユーザーがすぐに入力できるよう、入力欄に自動でフォーカスします。
     setTimeout(() => consoleInput.focus(), 50);
   } else {
     consoleInput.placeholder = 'โปรแกรมไม่ได้กำลังทำงาน (กด [รัน] เพื่อเริ่มโปรแกรม)...';
@@ -1486,7 +1142,7 @@ async function sendConsoleInput(e) {
   const value = consoleInput.value;
   consoleInput.value = '';
 
-  // Echo to console in a distinguished color so the user clearly sees what was input
+  // 入力内容が分かりやすいよう、コンソールに別の色で表示します。
   appendOutput(`${value}\n`, 'stdin-echo');
 
   try {
@@ -1519,14 +1175,14 @@ function showToast(message, type = 'info', duration = 3000) {
 }
 
 // ==========================================
-// Comprehensive Hotkeys Configuration
+// ショートカットキーの詳細設定
 // ==========================================
 function setupShortcuts() {
   window.addEventListener('keydown', (e) => {
     const isCtrlOrCmd = e.ctrlKey || e.metaKey;
     const isShift = e.shiftKey;
 
-    // 1. Run: F5 or Ctrl + Enter
+    // 1. 実行：F5 または Ctrl + Enter
     if (e.key === 'F5' || (isCtrlOrCmd && e.key === 'Enter')) {
       e.preventDefault();
       runCode();
@@ -1534,56 +1190,56 @@ function setupShortcuts() {
     }
 
     if (isCtrlOrCmd) {
-      // 2. Save As: Ctrl + Shift + S
+      // 2. 名前を付けて保存：Ctrl + Shift + S
       if (isShift && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         saveCurrentFile(true);
         return;
       }
 
-      // 3. Save: Ctrl + S
+      // 3. 保存：Ctrl + S
       if (!isShift && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         saveCurrentFile(false);
         return;
       }
 
-      // 4. Open: Ctrl + O
+      // 4. 開く：Ctrl + O
       if (e.key === 'o' || e.key === 'O') {
         e.preventDefault();
         openFiles();
         return;
       }
 
-      // 5. New File Tab: Ctrl + N
+      // 5. 新しいファイルタブ：Ctrl + N
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         newFileTab();
         return;
       }
 
-      // 6. Close Current Tab: Ctrl + W
+      // 6. 現在のタブを閉じる：Ctrl + W
       if (e.key === 'w' || e.key === 'W') {
         e.preventDefault();
         if (activeTabId) closeTab(activeTabId);
         return;
       }
 
-      // 7. Zoom In: Ctrl + Plus / Ctrl + Equal / Ctrl + NumpadAdd
+      // 7. 拡大：Ctrl + Plus／Ctrl + Equal／Ctrl + NumpadAdd
       if (e.key === '=' || e.key === '+' || e.code === 'NumpadAdd') {
         e.preventDefault();
         zoomIn();
         return;
       }
 
-      // 8. Zoom Out: Ctrl + Minus / Ctrl + NumpadSubtract
+      // 8. 縮小：Ctrl + Minus／Ctrl + NumpadSubtract
       if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
         e.preventDefault();
         zoomOut();
         return;
       }
 
-      // 9. Reset Zoom: Ctrl + 0 / Ctrl + Numpad0
+      // 9. ズームをリセット：Ctrl + 0／Ctrl + Numpad0
       if (e.key === '0' || e.code === 'Numpad0') {
         e.preventDefault();
         resetZoom();
@@ -1593,7 +1249,7 @@ function setupShortcuts() {
   });
 }
 
-// Event Listeners
+// イベントリスナー
 btnNewTab.addEventListener('click', newFileTab);
 btnNew.addEventListener('click', newFileTab);
 btnOpen.addEventListener('click', openFiles);
@@ -1602,19 +1258,19 @@ if (btnSaveAs) btnSaveAs.addEventListener('click', () => saveCurrentFile(true));
 if (btnRunStop) btnRunStop.addEventListener('click', () => { if (isRunning) stopCode(); else runCode(); });
 if (btnTraceSpeed) btnTraceSpeed.addEventListener('click', cycleTraceSpeed);
 if (btnThemeToggle) btnThemeToggle.addEventListener('click', toggleTheme);
-btnClear.addEventListener('click', clearOutput);
-btnToggleLayout.addEventListener('click', toggleConsoleLayout);
+if (btnClear) btnClear.addEventListener('click', clearOutput);
+if (btnToggleLayout) btnToggleLayout.addEventListener('click', toggleConsoleLayout);
 
 if (btnConsoleZoomIn) btnConsoleZoomIn.addEventListener('click', zoomConsoleInOnly);
 if (btnConsoleZoomOut) btnConsoleZoomOut.addEventListener('click', zoomConsoleOutOnly);
 
-// Editor MouseWheel Zoom (Ctrl + Wheel) - Uses exact same zoomIn/zoomOut as Hotkeys
+// エディターのマウスホイールズーム（Ctrl + ホイール）：ショートカットと同じ zoomIn／zoomOut を使用します。
 const editorContainer = document.getElementById('editorContainer');
 let editorWheelDelta = 0;
 const WHEEL_SENSITIVITY = 40;
 
-// Ensure clicking editor area always restores keyboard focus to Monaco
-editorContainer.addEventListener('mousedown', () => {
+// エディター領域をクリックすると、常に Monaco にキーボードフォーカスを戻します。
+if (editorContainer) editorContainer.addEventListener('mousedown', () => {
   if (editor && !editor.hasTextFocus()) {
     setTimeout(() => {
       if (editor && !editor.hasWidgetFocus()) {
@@ -1624,16 +1280,15 @@ editorContainer.addEventListener('mousedown', () => {
   }
 });
 
-// Restore editor focus when window regains OS focus (if no modal or console input is active)
+// ウィンドウが OS のフォーカスを取り戻したとき、モーダルやコンソール入力がアクティブでなければエディターのフォーカスを復元します。
 window.addEventListener('focus', () => {
-  const isModalOpen = updateModalBackdrop && updateModalBackdrop.style.display === 'flex';
   const isConsoleFocused = consoleInput && document.activeElement === consoleInput;
-  if (!isModalOpen && !isConsoleFocused && editor && (!document.activeElement || document.activeElement === document.body)) {
+  if (!isConsoleFocused && editor && (!document.activeElement || document.activeElement === document.body)) {
     editor.focus();
   }
 });
 
-editorContainer.addEventListener('wheel', (e) => {
+if (editorContainer) editorContainer.addEventListener('wheel', (e) => {
   if (e.ctrlKey) {
     e.preventDefault();
     e.stopPropagation();
@@ -1649,9 +1304,9 @@ editorContainer.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-// Console MouseWheel Zoom (Ctrl + Wheel)
+// コンソールのマウスホイールズーム（Ctrl + ホイール）
 let consoleWheelDelta = 0;
-outputBody.addEventListener('wheel', (e) => {
+if (outputBody) outputBody.addEventListener('wheel', (e) => {
   if (e.ctrlKey) {
     e.preventDefault();
     e.stopPropagation();
@@ -1667,12 +1322,12 @@ outputBody.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-// Interactive Console Input Listeners
+// 対話型コンソール入力リスナー
 if (consoleInputForm) {
   consoleInputForm.addEventListener('submit', sendConsoleInput);
 }
 
-// When clicking anywhere in the output area while code is running, auto-focus input
+// コード実行中に出力領域のどこかをクリックすると、入力欄に自動でフォーカスします。
 if (outputBody) {
   outputBody.addEventListener('click', () => {
     if (isRunning && consoleInput && !consoleInput.disabled) {
@@ -1681,185 +1336,7 @@ if (outputBody) {
   });
 }
 
-// ==========================================
-// Auto-Updater Controller
-// ==========================================
-let availableUpdateInfo = null;
-let isUpdatingNow = false;
-
-const btnToolbarUpdate = document.getElementById('btnToolbarUpdate');
-const toolbarUpdateText = document.getElementById('toolbarUpdateText');
-const updateModalBackdrop = document.getElementById('updateModalBackdrop');
-const btnUpdateModalClose = document.getElementById('btnUpdateModalClose');
-const updateCurrentVer = document.getElementById('updateCurrentVer');
-const updateLatestVer = document.getElementById('updateLatestVer');
-const updateReleaseNotes = document.getElementById('updateReleaseNotes');
-const updateProgressSection = document.getElementById('updateProgressSection');
-const updateProgressStatus = document.getElementById('updateProgressStatus');
-const updateProgressPercent = document.getElementById('updateProgressPercent');
-const updateProgressBarFill = document.getElementById('updateProgressBarFill');
-const updateProgressDetails = document.getElementById('updateProgressDetails');
-const updateModalFooter = document.getElementById('updateModalFooter');
-const btnUpdateLater = document.getElementById('btnUpdateLater');
-const btnUpdateNow = document.getElementById('btnUpdateNow');
-
-function showUpdateModal(info) {
-  if (!info) return;
-  availableUpdateInfo = info;
-
-  updateCurrentVer.textContent = `v${info.currentVersion}`;
-  updateLatestVer.textContent = `v${info.newVersion}`;
-  updateReleaseNotes.textContent = info.releaseNotes || 'ไม่มีบันทึกการเปลี่ยนแปลง';
-
-  if (toolbarUpdateText) {
-    toolbarUpdateText.textContent = `อัปเดต (v${info.newVersion})`;
-  }
-
-  // Reset progress section
-  updateProgressSection.style.display = 'none';
-  updateProgressBarFill.style.width = '0%';
-  updateProgressPercent.textContent = '0%';
-  updateProgressStatus.textContent = 'กำลังดาวน์โหลดไฟล์ติดตั้ง...';
-  updateProgressDetails.textContent = '';
-
-  btnUpdateLater.disabled = false;
-  btnUpdateNow.disabled = false;
-  btnUpdateNow.innerHTML = `
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-    <span>${info.isDirectInstaller ? 'อัปเดตทันที' : 'เปิดหน้าดาวน์โหลด'}</span>
-  `;
-
-  updateModalBackdrop.style.display = 'flex';
-}
-
-function dismissUpdateModal() {
-  if (isUpdatingNow) {
-    showToast('กำลังดำเนินการดาวน์โหลดอัปเดต กรุณารอสักครู่...', 'info', 2000);
-    return;
-  }
-
-  updateModalBackdrop.style.display = 'none';
-
-  // เมื่อผู้ใช้กดปิด ให้แสดงปุ่มอัปเดตไว้ที่ Toolbar ทันที เพื่อให้กดอัปเดตเมื่อไหร่ก็ได้
-  if (availableUpdateInfo && btnToolbarUpdate) {
-    btnToolbarUpdate.style.display = 'inline-flex';
-    showToast(`คุณสามารถกดปุ่ม [อัปเดต (v${availableUpdateInfo.newVersion})] บนแถบเครื่องมือได้ตลอดเวลา`, 'info', 4000);
-  }
-}
-
-function resetUpdateUIOnError(message) {
-  isUpdatingNow = false;
-  btnUpdateLater.disabled = false;
-  btnUpdateNow.disabled = false;
-  btnUpdateNow.innerHTML = `<span>ลองใหม่อีกครั้ง</span>`;
-  if (updateProgressStatus) {
-    updateProgressStatus.textContent = message || 'เกิดข้อผิดพลาดในการอัปเดต';
-  }
-}
-
-async function startUpdateProcess() {
-  if (!availableUpdateInfo || isUpdatingNow) return;
-
-  if (!availableUpdateInfo.isDirectInstaller) {
-    // กรณีไม่มีไฟล์ .exe ให้ดาวน์โหลดโดยตรง ให้เปิดหน้า Release บนเบราว์เซอร์
-    await window.pyknwAPI.openUpdateUrl(availableUpdateInfo.htmlUrl);
-    dismissUpdateModal();
-    return;
-  }
-
-  isUpdatingNow = true;
-  updateProgressSection.style.display = 'flex';
-  updateProgressStatus.textContent = 'กำลังดาวน์โหลดไฟล์ติดตั้ง...';
-  btnUpdateLater.disabled = true;
-  btnUpdateNow.disabled = true;
-  btnUpdateNow.innerHTML = `<span>กำลังดาวน์โหลด...</span>`;
-
-  try {
-    const res = await window.pyknwAPI.startUpdateDownload(availableUpdateInfo);
-    if (!res || !res.success) {
-      throw new Error(res?.error || 'เกิดข้อผิดพลาดในการดาวน์โหลด');
-    }
-  } catch (err) {
-    resetUpdateUIOnError(`การอัปเดตล้มเหลว: ${err.message}`);
-    showToast(`การอัปเดตล้มเหลว: ${err.message}`, 'warning', 4000);
-  }
-}
-
-// IPC Listeners for Updater
-if (window.pyknwAPI) {
-  if (window.pyknwAPI.onUpdateAvailable) {
-    window.pyknwAPI.onUpdateAvailable((info) => {
-      showUpdateModal(info);
-    });
-  }
-
-  if (window.pyknwAPI.onUpdateDownloadProgress) {
-    window.pyknwAPI.onUpdateDownloadProgress(({ percent, downloaded, total }) => {
-      updateProgressBarFill.style.width = `${percent}%`;
-      updateProgressPercent.textContent = `${percent}%`;
-      updateProgressDetails.textContent = `${downloaded} / ${total}`;
-    });
-  }
-
-  if (window.pyknwAPI.onUpdateDownloadComplete) {
-    window.pyknwAPI.onUpdateDownloadComplete(() => {
-      updateProgressStatus.textContent = 'ดาวน์โหลดเสร็จสมบูรณ์! กำลังติดตั้งอัตโนมัติและเปิดโปรแกรมใหม่...';
-      updateProgressPercent.textContent = '100%';
-      updateProgressBarFill.style.width = '100%';
-    });
-  }
-
-  if (window.pyknwAPI.onUpdateError) {
-    window.pyknwAPI.onUpdateError(({ message }) => {
-      resetUpdateUIOnError(message);
-      showToast(message, 'warning', 4000);
-    });
-  }
-
-  if (window.pyknwAPI.onUpdateNotAvailable) {
-    window.pyknwAPI.onUpdateNotAvailable(({ message }) => {
-      showToast(message, 'info', 3000);
-    });
-  }
-}
-
-// Event Listeners for Update UI
-if (btnToolbarUpdate) {
-  btnToolbarUpdate.addEventListener('click', () => {
-    if (availableUpdateInfo) {
-      showUpdateModal(availableUpdateInfo);
-    }
-  });
-}
-
-if (btnUpdateModalClose) {
-  btnUpdateModalClose.addEventListener('click', dismissUpdateModal);
-}
-
-if (btnUpdateLater) {
-  btnUpdateLater.addEventListener('click', dismissUpdateModal);
-}
-
-if (btnUpdateNow) {
-  btnUpdateNow.addEventListener('click', startUpdateProcess);
-}
-
-// Close modal on Escape key
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && updateModalBackdrop.style.display === 'flex') {
-    dismissUpdateModal();
-  }
-
-  // Ctrl + Shift + U: ทดสอบจำลองการตรวจพบอัปเดต (Simulation Mode)
-  if (e.ctrlKey && e.shiftKey && (e.key === 'u' || e.key === 'U')) {
-    e.preventDefault();
-    if (window.pyknwAPI && window.pyknwAPI.simulateMockUpdate) {
-      window.pyknwAPI.simulateMockUpdate();
-    }
-  }
-});
-
-// Initialize App Version in Status Bar
+// ステータスバーにアプリのバージョンを表示します。
 if (window.pyknwAPI && window.pyknwAPI.getAppVersion) {
   window.pyknwAPI.getAppVersion().then(ver => {
     if (appVersionStatus && ver) {
@@ -1867,103 +1344,3 @@ if (window.pyknwAPI && window.pyknwAPI.getAppVersion) {
     }
   }).catch(() => {});
 }
-
-// Click version in Status Bar to check for updates or open update modal
-if (appVersionStatus) {
-  appVersionStatus.addEventListener('click', () => {
-    if (availableUpdateInfo) {
-      showUpdateModal(availableUpdateInfo);
-    } else if (window.pyknwAPI && window.pyknwAPI.checkForUpdates) {
-      showToast('กำลังตรวจสอบการอัปเดตเวอร์ชันล่าสุด...', 'info', 2000);
-      window.pyknwAPI.checkForUpdates();
-    }
-  });
-}
-
-// ==========================================
-// Secret Teacher Mode (GTA-Style Cheat Codes)
-// ==========================================
-let isTeacherMode = false;
-let cheatInputBuffer = '';
-let cheatBufferTimeout = null;
-const CHEAT_CODES = ['TEACHER', 'HESOYAM', 'PROFESSOR'];
-
-const teacherBadge = document.getElementById('teacherBadge');
-const teacherSep = document.getElementById('teacherSep');
-
-function toggleTeacherMode() {
-  isTeacherMode = !isTeacherMode;
-
-  if (teacherBadge) teacherBadge.style.display = isTeacherMode ? 'inline-flex' : 'none';
-  if (teacherSep) teacherSep.style.display = isTeacherMode ? 'inline' : 'none';
-
-  if (isTeacherMode) {
-    showToast('ปลดล็อกโหมดครูผู้สอน (Teacher Mode): อนุญาตให้วางโค้ดจากภายนอกได้', 'success', 3500);
-    const currentTab = getCurrentTab();
-    if (currentTab && currentTab.isTampered && btnRunStop) {
-      btnRunStop.classList.remove('blocked');
-      btnRunStop.title = 'รันโค้ด (โหมดครูผู้สอนอนุญาต)';
-    }
-  } else {
-    showToast('ปิดโหมดครูผู้สอน: ระบบบล็อกการวางจากภายนอกกลับมาทำงานตามปกติ', 'info', 2500);
-    updateTamperStatus();
-  }
-}
-
-// Click on teacher badge in status bar to toggle off
-if (teacherBadge) {
-  teacherBadge.addEventListener('click', toggleTeacherMode);
-}
-
-// Global Listener for GTA-Style Secret Cheat Codes & Secret Hotkeys
-window.addEventListener('keydown', (e) => {
-  // 1. Secret Hotkey: Ctrl + Alt + T
-  if (e.ctrlKey && e.altKey && (e.key === 't' || e.key === 'T')) {
-    e.preventDefault();
-    toggleTeacherMode();
-    return;
-  }
-
-  // 2. GTA-Style sequential typing (TEACHER or HESOYAM)
-  if (e.key && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey && /[a-zA-Z]/i.test(e.key)) {
-    cheatInputBuffer += e.key.toUpperCase();
-
-    if (cheatInputBuffer.length > 20) {
-      cheatInputBuffer = cheatInputBuffer.slice(-20);
-    }
-
-    for (const code of CHEAT_CODES) {
-      if (cheatInputBuffer.endsWith(code)) {
-        cheatInputBuffer = '';
-
-        // If the cheat code was typed inside Monaco Editor, automatically erase the typed keyword!
-        if (editor && editor.hasTextFocus()) {
-          const selection = editor.getSelection();
-          const startCol = Math.max(1, selection.endColumn - code.length);
-          const rangeToDelete = new monaco.Range(
-            selection.endLineNumber,
-            startCol,
-            selection.endLineNumber,
-            selection.endColumn
-          );
-          const textInRange = editor.getModel().getValueInRange(rangeToDelete);
-          if (textInRange.toUpperCase() === code) {
-            editor.executeEdits('cheat-erase', [{
-              range: rangeToDelete,
-              text: '',
-              forceMoveMarkers: true
-            }]);
-          }
-        }
-
-        toggleTeacherMode();
-        break;
-      }
-    }
-
-    clearTimeout(cheatBufferTimeout);
-    cheatBufferTimeout = setTimeout(() => {
-      cheatInputBuffer = '';
-    }, 4000);
-  }
-}, true);

@@ -1,5 +1,8 @@
 # ข้อกำหนดและข้อห้ามในการพัฒนา (Design & Coding Rules)
 
+**Language / Jazyk:** [ไทย](RULES.md) · [Čeština](RULES.cs.md) · [English](RULES.en.md) · [简体中文](RULES.zh-CN.md) · [日本語](RULES.ja.md)
+
+
 โปรเจกต์นี้มีข้อกำหนดด้านดีไซน์และมาตรฐานโค้ดที่ต้องปฏิบัติตามอย่างเคร่งครัด ดังนี้:
 
 ---
