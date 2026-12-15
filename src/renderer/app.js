@@ -122,8 +122,11 @@ applyTheme(currentTheme);
 require.config({ paths: { vs: '../../node_modules/monaco-editor/min/vs' } });
 
 require(['vs/editor/editor.main'], function () {
-  // 1. Register .pyknw with Python Language Server
+  // 1. Register .pyknw with Python Language Server & Built-in Tkinter IntelliSense
   monaco.languages.register({ id: 'python', extensions: ['.py', '.pyknw'], aliases: ['PyKNW', 'pyknw'] });
+  if (typeof window.registerPythonIntelliSense === 'function') {
+    window.registerPythonIntelliSense(monaco);
+  }
 
   // 2. Create Monaco Editor instance
   editor = monaco.editor.create(document.getElementById('editorContainer'), {
@@ -136,6 +139,9 @@ require(['vs/editor/editor.main'], function () {
     tabSize: 4,
     renderLineHighlight: 'all',
     bracketPairColorization: { enabled: true },
+    quickSuggestions: { other: true, comments: false, strings: false },
+    suggestOnTriggerCharacters: true,
+    parameterHints: { enabled: true },
     mouseWheelZoom: false, // Handled directly by our unified zoom controller
     unicodeHighlight: {
       invisibleCharacters: true,
