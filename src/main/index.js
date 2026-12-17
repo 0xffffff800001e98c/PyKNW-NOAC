@@ -13,10 +13,10 @@ let fileToOpenOnStartup = null;
 let unsavedFiles = [];
 let isForceQuit = false;
 
-// Resolve the Python runtime for the current platform.
+// 現在のプラットフォームに対応する Python ランタイムを解決
 function getBundledPythonPath() {
   if (process.platform === 'linux') {
-    // Linux builds use the distribution's Python installation.
+    // Linux ビルドではディストリビューションにインストールされた Python を使用
     return 'python3';
   }
 
@@ -35,7 +35,7 @@ function getBundledPythonPath() {
   return null;
 }
 
-// Determine path to helper runner script for line highlight tracing
+// 行ハイライト追跡用の補助 runner スクリプトのパスを特定
 function getRunnerScriptPath() {
   const possiblePaths = [
     path.join(__dirname, '../../resources/runner.py'),
@@ -63,7 +63,7 @@ function createWindow() {
     minHeight: 620,
     backgroundColor: '#18181b',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
-    frame: false, // Remove default OS white titlebar (Frameless window like VS Code)
+        frame: false, // OS 標準の白いタイトルバーを削除（VS Code のようなフレームレスウィンドウ）
     titleBarStyle: 'hidden',
     webPreferences: {
       preload: path.join(__dirname, '../preload/preload.js'),
@@ -142,7 +142,7 @@ function createWindow() {
   });
 }
 
-// Single instance lock
+// 多重起動を防止するロック
 const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
@@ -153,7 +153,7 @@ if (!gotTheLock) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.focus();
 
-      // Check for file in args
+      // 引数にファイルが含まれているか確認
       const filePath = commandLine.find(arg => arg.endsWith('.pyknw') || arg.endsWith('.py'));
       if (filePath && fs.existsSync(filePath)) {
         const rawContent = fs.readFileSync(filePath, 'utf-8');
@@ -176,7 +176,7 @@ if (!gotTheLock) {
       });
     }
 
-    // Check initial command line argument for opened file
+    // 起動時のコマンドライン引数から開くファイルを確認
     const targetArg = process.argv.slice(app.isPackaged ? 1 : 2).find(arg => arg.endsWith('.pyknw') || arg.endsWith('.py'));
     if (targetArg && fs.existsSync(targetArg)) {
       fileToOpenOnStartup = targetArg;
@@ -200,12 +200,12 @@ app.on('window-all-closed', () => {
   }
 });
 
-// IPC Handler: Synchronize Unsaved Files Status
+// IPC ハンドラー：未保存ファイルの状態を同期
 ipcMain.on('app:set-unsaved-status', (event, dirtyList) => {
   unsavedFiles = Array.isArray(dirtyList) ? dirtyList : [];
 });
 
-// IPC Handler: Window Controls
+// IPC ハンドラー：ウィンドウ操作
 ipcMain.handle('window:minimize', () => {
   if (mainWindow) mainWindow.minimize();
 });
@@ -231,7 +231,7 @@ ipcMain.handle('window:is-maximized', () => {
   return mainWindow ? mainWindow.isMaximized() : false;
 });
 
-// IPC Handler: App Name & Info
+// IPC ハンドラー：アプリ名と情報
 ipcMain.handle('app:get-name', () => {
   return APP_PRODUCT_NAME;
 });
@@ -243,12 +243,12 @@ ipcMain.handle('app:get-info', () => {
   };
 });
 
-// IPC Handler: App Version
+// IPC ハンドラー：アプリのバージョン
 ipcMain.handle('app:get-version', () => {
   return app.getVersion();
 });
 
-// IPC Handler: Native Clipboard Access
+// IPC ハンドラー：ネイティブクリップボードへのアクセス
 ipcMain.handle('clipboard:read-text', () => {
   try {
     return clipboard.readText();
@@ -268,7 +268,7 @@ ipcMain.handle('clipboard:write-text', (event, text) => {
   }
 });
 
-// IPC Handler: Python Info
+// IPC ハンドラー：Python 情報
 ipcMain.handle('python:get-info', async () => {
   const pyPath = getBundledPythonPath();
   return {
@@ -277,7 +277,7 @@ ipcMain.handle('python:get-info', async () => {
   };
 });
 
-// IPC Handler: Run Code
+// IPC ハンドラー：コード実行
 ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) => {
   const pyPath = getBundledPythonPath();
   if (!pyPath) {
@@ -286,14 +286,14 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
 
   const runnerScript = getRunnerScriptPath();
 
-  // Terminate any previous execution
+  // 以前の実行プロセスを終了
   if (currentChildProcess) {
     try {
       currentChildProcess.kill();
     } catch (e) {}
   }
 
-  // Always write pure Python code to a temporary execution script
+  // 純粋な Python コードを一時実行スクリプトに必ず書き込む
   const tempDir = path.join(os.tmpdir(), 'pyknw_runner');
   if (!fs.existsSync(tempDir)) {
     fs.mkdirSync(tempDir, { recursive: true });
@@ -313,7 +313,7 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
       ? ['-u', runnerScript, scriptPath]
       : ['-u', scriptPath];
 
-    // Configure embedded Tcl/Tk environment for GUI (tkinter)
+    // GUI（tkinter）用の組み込み Tcl/Tk 環境を設定
     const pythonDir = path.dirname(pyPath);
     const tclLib = path.join(pythonDir, 'tcl', 'tcl8.6');
     const tkLib = path.join(pythonDir, 'tcl', 'tk8.6');
@@ -343,7 +343,7 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
       while (true) {
         const lineIdx = stdoutBuffer.indexOf('__PYKNW_LINE__:');
         if (lineIdx === -1) {
-          // Check if buffer ends with a partial '__PYKNW_LINE__:' marker
+          // バッファが不完全な '__PYKNW_LINE__:' マーカーで終わっているか確認
           const marker = '__PYKNW_LINE__:';
           let safeSendIdx = stdoutBuffer.length;
           for (let i = 1; i < marker.length; i++) {
@@ -361,7 +361,7 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
           break;
         }
 
-        // If there is text before __PYKNW_LINE__, send that out first
+        // __PYKNW_LINE__ より前にテキストがある場合は、先に送信
         if (lineIdx > 0) {
           const prefix = stdoutBuffer.slice(0, lineIdx);
           if (mainWindow && !mainWindow.isDestroyed()) {
@@ -370,10 +370,10 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
           stdoutBuffer = stdoutBuffer.slice(lineIdx);
         }
 
-        // stdoutBuffer starts with '__PYKNW_LINE__:'
+        // stdoutBuffer が '__PYKNW_LINE__:' で始まっている場合
         const newlineIdx = stdoutBuffer.indexOf('\n');
         if (newlineIdx === -1) {
-          // Still waiting for rest of the __PYKNW_LINE__ line
+          // __PYKNW_LINE__ 行の残りを引き続き待機
           break;
         }
 
@@ -398,7 +398,7 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
       hasSentExit = true;
       currentChildProcess = null;
 
-      // Flush remaining stdout buffer
+      // 残りの stdout バッファをフラッシュ
       if (stdoutBuffer) {
         const clean = stdoutBuffer.replace('\r', '');
         if (clean.startsWith('__PYKNW_LINE__:')) {
@@ -435,7 +435,7 @@ ipcMain.handle('python:run', async (event, { code, filePath, stepDelay = 0.3 }) 
   });
 });
 
-// IPC Handler: Stop Code
+// IPC ハンドラー：コード停止
 ipcMain.handle('python:stop', async () => {
   if (currentChildProcess) {
     try {
@@ -449,7 +449,7 @@ ipcMain.handle('python:stop', async () => {
   return false;
 });
 
-// IPC Handler: Send Interactive Stdin
+// IPC ハンドラー：対話型 stdin の送信
 ipcMain.handle('python:stdin', async (event, text) => {
   if (currentChildProcess && currentChildProcess.stdin && !currentChildProcess.stdin.destroyed) {
     try {
@@ -470,7 +470,7 @@ function restoreMainWindowFocus() {
   }
 }
 
-// IPC Handler: File Dialogs & Confirmations
+// IPC ハンドラー：ファイルダイアログと確認操作
 ipcMain.handle('dialog:confirm-close-tab', async (event, tabTitle = 'ไฟล์') => {
   if (!mainWindow || mainWindow.isDestroyed()) return true;
 

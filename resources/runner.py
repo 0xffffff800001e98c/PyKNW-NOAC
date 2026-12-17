@@ -105,7 +105,7 @@ def translate_error(exc_type, exc_value, tb, script_path):
             else:
                 thai_desc = f"ไวยากรณ์โค้ดมีรูปแบบไม่ถูกต้องตามหลักภาษา Python: {raw_msg}"
     else:
-        # Runtime Exceptions
+        # 実行時例外
         tb_frames = traceback.extract_tb(tb)
         user_frames = [f for f in tb_frames if os.path.abspath(f.filename) == target_abs]
         if user_frames:
@@ -228,7 +228,7 @@ def print_thai_error(err_info):
     print(f"[คำอธิบาย]: {err_info['description']}", file=sys.stderr)
     print(sep + "\n", file=sys.stderr)
 
-# Setup execution
+# 実行環境のセットアップ
 sys.argv = sys.argv[1:]
 
 try:

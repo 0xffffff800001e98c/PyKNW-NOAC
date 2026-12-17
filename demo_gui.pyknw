@@ -1,6 +1,6 @@
 # ==========================================
-# ตัวอย่างการสร้างหน้าต่าง GUI ด้วย tkinter
-# ฝังมาในโปรแกรมแล้ว รันได้ทันทีไม่ต้องติดตั้งเพิ่ม!
+# tkinter を使った GUI ウィンドウの作成例
+# プログラムに組み込まれているため、追加インストールなしですぐに実行できます。
 # ==========================================
 
 import tkinter as tk
@@ -13,13 +13,13 @@ def on_click():
     else:
         messagebox.showwarning("แจ้งเตือน", "กรุณากรอกชื่อของคุณก่อนกดปุ่ม")
 
-# สร้างหน้าต่างหลัก
+# メインウィンドウを作成
 root = tk.Tk()
 root.title("PyKNW Studio - ตัวอย่าง Tkinter GUI")
 root.geometry("380x220")
 root.configure(bg="#18181b")
 
-# ข้อความหัวข้อ
+# タイトルラベル
 title_label = tk.Label(
     root, 
     text="🐍 ตัวอย่างโปรแกรม GUI ด้วย Tkinter", 
@@ -29,7 +29,7 @@ title_label = tk.Label(
 )
 title_label.pack(pady=15)
 
-# ช่องป้อนข้อความ
+# テキスト入力欄
 entry = tk.Entry(
     root, 
     font=("Segoe UI", 11), 
@@ -39,7 +39,7 @@ entry = tk.Entry(
 entry.insert(0, "ผู้ใช้งาน")
 entry.pack(pady=10)
 
-# ปุ่มกดยืนยัน
+# 確認ボタン
 btn = tk.Button(
     root, 
     text="กดเพื่อทักทาย", 
@@ -54,7 +54,7 @@ btn = tk.Button(
 )
 btn.pack(pady=15)
 
-# เริ่มการทำงานของหน้าต่าง GUI
+# GUI ウィンドウを開始
 print("กำลังเปิดหน้าต่าง Tkinter GUI...")
 root.mainloop()
 print("ปิดหน้าต่าง Tkinter เรียบร้อยแล้ว")

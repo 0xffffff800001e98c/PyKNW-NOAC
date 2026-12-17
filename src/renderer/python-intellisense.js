@@ -1,12 +1,12 @@
-// KNW-Py Python & Tkinter IntelliSense Provider for Monaco Editor
-// Provides offline, zero-latency auto-complete, signature help, and hover documentation
-// tailored for Python and the built-in Tkinter / Tcl-Tk GUI toolkit.
+// Monaco Editor 用 KNW-Py Python／Tkinter IntelliSense プロバイダー
+// オフラインで遅延のない自動補完、シグネチャヘルプ、ホバー文書を提供
+// Python と内蔵 Tkinter／Tcl-Tk GUI ツールキット向けに最適化
 
 (function (global) {
   'use strict';
 
   // ==========================================
-  // 1. Common Widget & Layout Keyword Arguments
+  // 1. 共通ウィジェットとレイアウトのキーワード引数
   // ==========================================
   const COMMON_WIDGET_KWARGS = [
     { name: 'bg', detail: 'str', doc: 'สีพื้นหลังของวิดเจ็ต เช่น "#18181b" หรือ "white"' },
@@ -342,17 +342,17 @@
   };
 
   // ==========================================
-  // 2. Module Definitions (tkinter & submodules)
+  // 2. モジュール定義（tkinter とサブモジュール）
   // ==========================================
   const TKINTER_MEMBERS = [
-    // Core Windows & Containers
+    // 基本ウィンドウとコンテナ
     { name: 'Tk', kind: 'Class', sig: 'Tk(screenName=None, baseName=None, className="Tk")', doc: 'สร้างหน้าต่างหลัก (Root Window) ของโปรแกรม GUI Tkinter' },
     { name: 'Toplevel', kind: 'Class', sig: 'Toplevel(master=None, **options)', doc: 'สร้างหน้าต่างย่อยใหม่แยกจากหน้าต่างหลัก' },
     { name: 'Frame', kind: 'Class', sig: 'Frame(master=None, **options)', doc: 'กรอบภาชนะสำหรับจัดกลุ่มและจัดวางวิดเจ็ตอื่นๆ' },
     { name: 'LabelFrame', kind: 'Class', sig: 'LabelFrame(master=None, text="", **options)', doc: 'กรอบจัดกลุ่มวิดเจ็ตพร้อมป้ายชื่อหัวข้อบนเส้นขอบ' },
     { name: 'PanedWindow', kind: 'Class', sig: 'PanedWindow(master=None, orient="horizontal", **options)', doc: 'หน้าต่างแบ่งโซนที่ผู้ใช้ลากปรับขนาดพื้นที่ได้' },
 
-    // Basic Widgets
+    // 基本ウィジェット
     { name: 'Label', kind: 'Class', sig: 'Label(master=None, text="", **options)', doc: 'ป้ายแสดงข้อความหรือรูปภาพ' },
     { name: 'Button', kind: 'Class', sig: 'Button(master=None, text="", command=None, **options)', doc: 'ปุ่มกดที่เรียกฟังก์ชันเมื่อผู้ใช้คลิก' },
     { name: 'Entry', kind: 'Class', sig: 'Entry(master=None, textvariable=None, **options)', doc: 'ช่องกรอกข้อความบรรทัดเดียว' },
@@ -369,7 +369,7 @@
     { name: 'OptionMenu', kind: 'Class', sig: 'OptionMenu(master, variable, value, *values)', doc: 'เมนูดรอปดาวน์สำหรับเลือกค่าจากรายการ' },
     { name: 'Message', kind: 'Class', sig: 'Message(master=None, text="", **options)', doc: 'ป้ายข้อความหลายบรรทัดที่ตัดบรรทัดอัตโนมัติ' },
 
-    // Images & Tkinter Variables
+    // 画像と Tkinter 変数
     { name: 'PhotoImage', kind: 'Class', sig: 'PhotoImage(file="", data=None)', doc: 'โหลดรูปภาพ (.png, .gif) เพื่อนำไปแสดงบน Label, Button หรือ Canvas' },
     { name: 'BitmapImage', kind: 'Class', sig: 'BitmapImage(file="")', doc: 'โหลดรูปภาพขาวดำแบบ XBM' },
     { name: 'StringVar', kind: 'Class', sig: 'StringVar(master=None, value="")', doc: 'ตัวแปร Tkinter เก็บข้อความแบบอัปเดตวิดเจ็ตอัตโนมัติ' },
@@ -379,7 +379,7 @@
     { name: 'Event', kind: 'Class', sig: 'Event', doc: 'อ็อบเจกต์ข้อมูลเหตุการณ์ที่ส่งเข้าฟังก์ชัน bind()' },
     { name: 'TclError', kind: 'Class', sig: 'TclError', doc: 'ข้อยกเว้น (Exception) ที่เกิดจาก Tcl/Tk' },
 
-    // Submodules
+    // サブモジュール
     { name: 'ttk', kind: 'Module', sig: 'tkinter.ttk', doc: 'โมดูลวิดเจ็ตธีมสมัยใหม่ (Combobox, Treeview, Notebook, Progressbar ฯลฯ)' },
     { name: 'messagebox', kind: 'Module', sig: 'tkinter.messagebox', doc: 'โมดูลกล่องข้อความแจ้งเตือนและกล่องยืนยัน (showinfo, askyesno ฯลฯ)' },
     { name: 'filedialog', kind: 'Module', sig: 'tkinter.filedialog', doc: 'โมดูลหน้าต่างเลือกเปิด/บันทึกไฟล์และเลือกโฟลเดอร์' },
@@ -388,7 +388,7 @@
     { name: 'font', kind: 'Module', sig: 'tkinter.font', doc: 'โมดูลจัดการรูปแบบฟอนต์ (Font, families)' },
     { name: 'scrolledtext', kind: 'Module', sig: 'tkinter.scrolledtext', doc: 'โมดูลกล่องข้อความ Text ที่มี Scrollbar ในตัว' },
 
-    // Constants
+    // 定数
     { name: 'TOP', kind: 'Constant', doc: 'ค่าคงที่ "top" สำหรับการจัดวางด้านบน' },
     { name: 'BOTTOM', kind: 'Constant', doc: 'ค่าคงที่ "bottom" สำหรับการจัดวางด้านล่าง' },
     { name: 'LEFT', kind: 'Constant', doc: 'ค่าคงที่ "left" สำหรับการจัดวางด้านซ้าย' },
@@ -517,7 +517,7 @@
   };
 
   // ==========================================
-  // 3. Instance Methods by Widget / Object Type
+  // 3. ウィジェット／オブジェクト型ごとのインスタンスメソッド
   // ==========================================
   const COMMON_WIDGET_METHODS = [
     { name: 'pack', kind: 'Method', sig: 'pack(side="top", fill="none", expand=False, padx=0, pady=0)', doc: 'จัดวางวิดเจ็ตแบบเรียงต่อกัน (Pack Geometry Manager)' },
@@ -789,7 +789,7 @@
     ]
   };
 
-  // Map class constructors to instance type names
+  // クラスコンストラクターをインスタンス型名に対応付け
   const CONSTRUCTOR_TO_TYPE = {
     Tk: 'Tk',
     Toplevel: 'Toplevel',
@@ -829,7 +829,7 @@
     Font: 'Font'
   };
 
-  // Standard importable modules for `import ...` / `from ...`
+  // `import ...`／`from ...` でインポート可能な標準モジュール
   const IMPORTABLE_MODULES = [
     { name: 'tkinter', detail: 'GUI Library (Built-in)', doc: 'ไลบรารีสร้างหน้าต่างกราฟิก GUI มาตรฐานของ Python (ฝังมาในโปรแกรมแล้ว)' },
     { name: 'tkinter as tk', isSnippet: true, insertText: 'tkinter as tk', detail: 'แนะนำ (Standard alias)', doc: 'นำเข้า tkinter โดยตั้งชื่อย่อว่า tk (นิยมใช้มากที่สุด)' },
@@ -855,7 +855,7 @@
     { name: 'turtle', detail: 'Standard Library', doc: 'วาดกราฟิกด้วยเต่า (Turtle Graphics)' }
   ];
 
-  // Basic Python Builtins & Snippets for general typing
+  // 一般的な入力向けの Python 組み込み関数とスニペット
   const PYTHON_BUILTINS = [
     { name: 'print', kind: 'Function', sig: 'print(*values, sep=" ", end="\\n")', doc: 'แสดงผลข้อความหรือค่าตัวแปรออกทาง Console' },
     { name: 'input', kind: 'Function', sig: 'input(prompt="")', doc: 'รับข้อมูลข้อความจากผู้ใช้ทางแป้นพิมพ์' },
@@ -935,12 +935,12 @@
   ];
 
   // ==========================================
-  // 4. Lightweight Python Context Analyzer
+  // 4. 軽量 Python コンテキスト解析器
   // ==========================================
   function analyzeDocument(code) {
-    const moduleAliases = Object.create(null); // alias -> canonical module name (e.g. 'tk' -> 'tkinter')
-    const directSymbols = Object.create(null); // symbol -> { module, originalName }
-    const varTypes = Object.create(null);      // varName (or 'self.varName') -> typeName (e.g. 'Tk', 'Entry')
+        const moduleAliases = Object.create(null); // alias -> 正規のモジュール名（例：'tk' -> 'tkinter'）
+        const directSymbols = Object.create(null); // symbol -> { module, originalName }
+        const varTypes = Object.create(null);      // varName（または 'self.varName'）-> typeName（例：'Tk'、'Entry'）
     let hasTkinterStarImport = false;
     let hasTtkStarImport = false;
     let usesTkinter = false;
@@ -951,7 +951,7 @@
 
     const lines = code.split(/\r?\n/);
 
-    // Pass 1: Imports
+    // パス 1：インポート
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].replace(/#.*$/, '').trim();
       if (!line) continue;
@@ -972,7 +972,7 @@
             } else if (modName === 'tkinter') {
               moduleAliases['tkinter'] = 'tkinter';
             } else {
-              // e.g. import tkinter.messagebox -> registers tkinter and tkinter.messagebox
+              // 例：import tkinter.messagebox -> tkinter と tkinter.messagebox を登録
               moduleAliases['tkinter'] = 'tkinter';
               moduleAliases[modName] = modName;
             }
@@ -1001,7 +1001,7 @@
           const origName = m[1];
           const localName = m[2] || origName;
 
-          // Check if importing a submodule from tkinter (e.g. from tkinter import ttk, messagebox as mb)
+          // tkinter からサブモジュールをインポートしているか確認（例：from tkinter import ttk, messagebox as mb）
           const subModKey = `${baseMod}.${origName}`;
           if (MODULE_MEMBERS[subModKey]) {
             moduleAliases[localName] = subModKey;
@@ -1012,12 +1012,12 @@
       }
     }
 
-    // Pass 2: Variable & Class inheritance type inference
+    // パス 2：変数とクラス継承の型推論
     const tkSubclasses = Object.create(null);
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].replace(/#.*$/, '');
 
-      // class App(tk.Tk): or class MyFrame(tk.Frame):
+      // class App(tk.Tk): または class MyFrame(tk.Frame):
       const classMatch = line.match(/^\s*class\s+([a-zA-Z_]\w*)\s*\(\s*(?:[a-zA-Z_]\w*\.)?([a-zA-Z_]\w*)\s*\)/);
       if (classMatch) {
         const clsName = classMatch[1];
@@ -1028,14 +1028,14 @@
         }
       }
 
-      // Match assignments: var = tk.Label(...) or self.btn = ttk.Button(...) or root = Tk()
+      // 代入を照合：var = tk.Label(...)、self.btn = ttk.Button(...)、または root = Tk()
       const assignMatch = line.match(/^\s*((?:self\.)?[a-zA-Z_]\w*)\s*(?::[^=]+)?=\s*(?:([a-zA-Z_][\w.]*)\.)?([a-zA-Z_]\w*)\s*\(/);
       if (assignMatch) {
         const varName = assignMatch[1];
         const qualifier = assignMatch[2] || '';
         const ctorName = assignMatch[3];
 
-        // Resolve canonical constructor name if aliased via directSymbols
+        // directSymbols による別名がある場合、正規のコンストラクター名を解決
         let resolvedCtor = ctorName;
         if (!qualifier && directSymbols[ctorName]) {
           resolvedCtor = directSymbols[ctorName].originalName;
@@ -1044,7 +1044,7 @@
         const inferredType = CONSTRUCTOR_TO_TYPE[resolvedCtor] || tkSubclasses[resolvedCtor];
         if (!inferredType) continue;
 
-        // Only infer if qualifier is a known tkinter module/alias, or ctorName is directly imported/known
+        // 修飾子が既知の tkinter モジュール／別名であるか、ctorName が直接インポート済みまたは既知の場合のみ推論
         const isQualifiedTk = qualifier && (
           moduleAliases[qualifier] ||
           qualifier === 'tkinter' ||
@@ -1088,7 +1088,7 @@
     return inSingle || inDouble;
   }
 
-  // Find enclosing function call name & current active parameter index (supports multi-line calls!)
+  // 外側の関数呼び出し名と現在のパラメーター位置を特定（複数行の呼び出しに対応）
   function findEnclosingCall(model, position) {
     const startLine = Math.max(1, position.lineNumber - 25);
     const textBefore = model.getValueInRange({
@@ -1105,7 +1105,7 @@
     let inDouble = false;
     let commaCount = 0;
 
-    // Scan backwards from cursor to find the nearest unmatched '('
+    // カーソル位置から逆方向に走査し、最も近い対応する閉じ括弧のない '(' を検索
     for (let i = textBefore.length - 1; i >= 0; i--) {
       const ch = textBefore[i];
       const prev = i > 0 ? textBefore[i - 1] : '';
@@ -1135,7 +1135,7 @@
 
       if (ch === '(') {
         if (parenDepth === 0) {
-          // Found the opening paren of the current call!
+          // 現在の呼び出しの開始括弧を検出
           const beforeParen = textBefore.slice(0, i).trimEnd();
           const callMatch = beforeParen.match(/((?:[a-zA-Z_]\w*\.)*[a-zA-Z_]\w*)$/);
           if (!callMatch) return null;
@@ -1145,7 +1145,7 @@
           const qualifier = dotIdx !== -1 ? fullCall.slice(0, dotIdx) : '';
           const funcName = dotIdx !== -1 ? fullCall.slice(dotIdx + 1) : fullCall;
 
-          // Check if cursor is right after '=' (value side of kwarg, not kwarg name)
+          // カーソルが '=' の直後か確認（キーワード引数名ではなく値側）
           const insideSinceLastComma = textBefore.slice(i + 1).split(',').pop() || '';
           const isTypingValue = /=/.test(insideSinceLastComma);
 
@@ -1165,15 +1165,15 @@
     return null;
   }
 
-  // Helper to resolve a dotted expression like "tk", "tkinter.ttk", "root", "self.entry"
+  // "tk"、"tkinter.ttk"、"root"、"self.entry" のようなドット区切り式を解決するヘルパー
   function resolveMembersForExpression(expr, docInfo) {
-    // 1. Direct module alias (e.g. tk, ttk, messagebox, tkinter)
+    // 1. モジュールの直接の別名（例：tk、ttk、messagebox、tkinter）
     if (docInfo.moduleAliases[expr]) {
       const modName = docInfo.moduleAliases[expr];
       return { source: modName, members: MODULE_MEMBERS[modName] || [] };
     }
 
-    // 2. Dotted submodule via alias (e.g. tk.ttk, tk.messagebox, tkinter.filedialog)
+    // 2. 別名を介したドット区切りサブモジュール（例：tk.ttk、tk.messagebox、tkinter.filedialog）
     const parts = expr.split('.');
     if (parts.length === 2) {
       const baseMod = docInfo.moduleAliases[parts[0]] || (parts[0] === 'tkinter' ? 'tkinter' : null);
@@ -1185,13 +1185,13 @@
       }
     }
 
-    // 3. Variable instance type (e.g. root, self.btn, entry, canvas)
+    // 3. 変数のインスタンス型（例：root、self.btn、entry、canvas）
     if (docInfo.varTypes[expr]) {
       const typeName = docInfo.varTypes[expr];
       return { source: typeName, members: TYPE_METHODS[typeName] || COMMON_WIDGET_METHODS };
     }
 
-    // 4. Fallback for common conventional names when tkinter is imported in the file
+    // 4. ファイル内で tkinter がインポートされている場合の一般的な名前へのフォールバック
     if (docInfo.usesTkinter) {
       const lower = expr.replace(/^self\./, '').toLowerCase();
       if (lower === 'tk') return { source: 'tkinter', members: TKINTER_MEMBERS };
@@ -1217,7 +1217,7 @@
     return null;
   }
 
-  // Lookup signature & documentation for a function/method/class call
+  // 関数／メソッド／クラス呼び出しのシグネチャとドキュメントを検索
   function lookupCallableInfo(qualifier, funcName, docInfo) {
     if (qualifier) {
       const resolved = resolveMembersForExpression(qualifier, docInfo);
@@ -1227,7 +1227,7 @@
       }
     }
 
-    // Direct imported symbol or bare builtin
+    // 直接インポートされたシンボルまたは組み込み関数
     if (docInfo.directSymbols[funcName]) {
       const sym = docInfo.directSymbols[funcName];
       const modList = MODULE_MEMBERS[sym.module] || [];
@@ -1264,19 +1264,19 @@
   }
 
   // ==========================================
-  // 5. Register Monaco Providers
+  // 5. Monaco プロバイダーを登録
   // ==========================================
   function registerPythonIntelliSense(monaco) {
     if (!monaco || !monaco.languages) return;
 
-    // 5.1 Completion Item Provider
+    // 5.1 補完アイテムプロバイダー
     monaco.languages.registerCompletionItemProvider('python', {
       triggerCharacters: ['.'],
       provideCompletionItems: function (model, position) {
         const lineContent = model.getLineContent(position.lineNumber);
         const textBeforeCursor = lineContent.slice(0, position.column - 1);
 
-        // Skip inside comments or string literals
+        // コメントまたは文字列リテラルの内部はスキップ
         if (isInsideStringOrComment(textBeforeCursor)) {
           return { suggestions: [] };
         }
@@ -1293,7 +1293,7 @@
         const docInfo = analyzeDocument(code);
         const suggestions = [];
 
-        // --- Case A: `from <module> import <symbol>` ---
+        // --- ケース A：`from <module> import <symbol>` ---
         const fromImportMatch = textBeforeCursor.match(/^\s*from\s+(tkinter(?:\.[a-zA-Z_]\w*)?)\s+import\s+(?:.*,\s*)?([a-zA-Z_]\w*)?$/);
         if (fromImportMatch) {
           const modName = fromImportMatch[1];
@@ -1314,7 +1314,7 @@
           }
         }
 
-        // --- Case B: `import <module>` or `from <module>` ---
+        // --- ケース B：`import <module>` または `from <module>` ---
         const importStmtMatch = textBeforeCursor.match(/^\s*(import|from)\s+([a-zA-Z_][\w.]*)?$/);
         if (importStmtMatch) {
           const stmtType = importStmtMatch[1];
@@ -1341,7 +1341,7 @@
           return { suggestions };
         }
 
-        // --- Case C: Member Access `<expr>.<member>` ---
+        // --- ケース C：メンバーアクセス `<expr>.<member>` ---
         const dotMatch = textBeforeCursor.match(/((?:[a-zA-Z_]\w*\.)*[a-zA-Z_]\w*)\.([a-zA-Z_]\w*)?$/);
         if (dotMatch) {
           const expr = dotMatch[1];
@@ -1363,7 +1363,7 @@
           return { suggestions: [] };
         }
 
-        // --- Case D: Keyword arguments inside widget / layout / dialog calls ---
+        // --- ケース D：ウィジェット／レイアウト／ダイアログ呼び出し内のキーワード引数 ---
         const enclosingCall = findEnclosingCall(model, position);
         if (enclosingCall && !enclosingCall.isTypingValue) {
           let resolvedFunc = enclosingCall.funcName;
@@ -1387,7 +1387,7 @@
           }
         }
 
-        // --- Case E: Direct imported symbols (`from tkinter import ...` or `*`) ---
+        // --- ケース E：直接インポートされたシンボル（`from tkinter import ...` または `*`）---
         const addedNames = new Set();
 
         Object.keys(docInfo.directSymbols).forEach((localName) => {
@@ -1454,7 +1454,7 @@
           });
         }
 
-        // --- Case F: Tkinter Starter Snippets ---
+        // --- ケース F：Tkinter の基本スニペット ---
         if (!enclosingCall) {
           TKINTER_SNIPPETS.forEach((snip) => {
             suggestions.push({
@@ -1470,7 +1470,7 @@
           });
         }
 
-        // --- Case G: Python Built-in Functions ---
+        // --- ケース G：Python 組み込み関数 ---
         PYTHON_BUILTINS.forEach((b) => {
           if (addedNames.has(b.name)) return;
           addedNames.add(b.name);
@@ -1489,7 +1489,7 @@
       }
     });
 
-    // 5.2 Signature Help Provider (Parameter Hints when typing `(` or `,`)
+    // 5.2 シグネチャヘルププロバイダー（`(` または `,` 入力時のパラメーターヒント）
     monaco.languages.registerSignatureHelpProvider('python', {
       signatureHelpTriggerCharacters: ['(', ','],
       provideSignatureHelp: function (model, position) {
@@ -1500,7 +1500,7 @@
         const info = lookupCallableInfo(enclosingCall.qualifier, enclosingCall.funcName, docInfo);
         if (!info || !info.sig) return null;
 
-        // Parse parameters inside signature string for highlighting
+        // ハイライト表示用にシグネチャ文字列内のパラメーターを解析
         const paramMatch = info.sig.match(/\((.*)\)/);
         const paramList = paramMatch && paramMatch[1].trim()
           ? paramMatch[1].split(',').map(p => ({ label: p.trim() }))
@@ -1523,7 +1523,7 @@
       }
     });
 
-    // 5.3 Hover Documentation Provider
+    // 5.3 ホバー文書プロバイダー
     monaco.languages.registerHoverProvider('python', {
       provideHover: function (model, position) {
         const word = model.getWordAtPosition(position);
@@ -1552,7 +1552,7 @@
     });
   }
 
-  // Export for browser (Electron Renderer) and Node.js testing
+  // ブラウザー（Electron Renderer）および Node.js テスト用にエクスポート
   global.registerPythonIntelliSense = registerPythonIntelliSense;
   global._pythonIntelliSenseInternals = {
     analyzeDocument,

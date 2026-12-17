@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# ตัวอย่างการใช้งานฟังก์ชัน input() ใน PyKNW Studio
+# PyKNW Studio での input() 関数の使用例
 
 print("=== ยินดีต้อนรับสู่ระบบทดสอบอินพุต ===")
 

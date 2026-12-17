@@ -13,9 +13,9 @@
   </head>
   <body>
     <div class="app-container">
-      <!-- Integrated Frameless Titlebar (VS Code style) -->
+      <!-- 統合フレームレスタイトルバー（VS Code スタイル） -->
       <header class="custom-titlebar">
-        <!-- Left: Logo & Action Toolbar -->
+        <!-- 左側：ロゴとアクションツールバー -->
         <div class="titlebar-left">
           <div class="brand">
             <img
@@ -106,13 +106,13 @@
           </div>
         </div>
 
-        <!-- Center: Clean Drag Region (No filename clutter) -->
+        <!-- 中央：ファイル名を表示しないシンプルなドラッグ領域 -->
         <div class="titlebar-center"></div>
 
-        <!-- Right: Execution Controls & Window Controls -->
+        <!-- 右側：実行操作とウィンドウ操作 -->
         <div class="titlebar-right">
           <div class="execution-controls">
-            <!-- Theme Toggle Button -->
+            <!-- テーマ切り替えボタン -->
             <button
               id="btnThemeToggle"
               class="tool-btn"
@@ -197,15 +197,15 @@
         </div>
       </header>
 
-      <!-- Main Workspace (Editor + Output) with Dynamic Docking Layout -->
+      <!-- 動的なドッキングレイアウトを備えたメイン作業領域（エディター＋出力） -->
       <main class="workspace dock-bottom" id="workspaceContainer">
-        <!-- Editor Section -->
+        <!-- エディター領域 -->
         <section class="editor-section">
-          <!-- Separate Code Tabs Bar (Above Editor) -->
+          <!-- 独立したコードタブバー（エディター上部） -->
           <div class="tabs-header">
             <div class="tabs-left">
               <div class="tabs-scroll" id="tabsContainer">
-                <!-- Dynamic Tab items inserted here -->
+                <!-- タブ項目をここに動的に挿入 -->
               </div>
               <button
                 id="btnNewTab"
@@ -226,7 +226,7 @@
               </button>
             </div>
 
-            <!-- Execution Controls (Aligned Right in Tabs Bar) -->
+            <!-- 実行操作（タブバーの右側に配置） -->
             <div class="tabs-actions">
               <button
                 id="btnTraceSpeed"
@@ -247,7 +247,7 @@
                 <span id="traceSpeedLabel">หน่วง: 0.3วิ</span>
               </button>
 
-              <!-- Merged Run / Stop Button -->
+              <!-- 統合された実行／停止ボタン -->
               <button
                 id="btnRunStop"
                 class="tool-btn btn-run"
@@ -267,16 +267,16 @@
             </div>
           </div>
 
-          <!-- Monaco Editor Host -->
+          <!-- Monaco Editor のホスト -->
           <div class="editor-host">
             <div id="editorContainer"></div>
           </div>
         </section>
 
-        <!-- Panel Resizer Handle -->
+        <!-- パネルサイズ変更ハンドル -->
         <div class="panel-resizer" id="panelResizer"></div>
 
-        <!-- Console / Terminal Section (Separate from code tabs) -->
+        <!-- コンソール／ターミナル領域（コードタブとは別） -->
         <section class="output-section" id="outputSection">
           <div class="output-header">
             <div class="output-header-left">
@@ -376,7 +376,7 @@
             </div>
           </div>
 
-          <!-- Interactive Console Input Bar (for Python input()) -->
+          <!-- 対話型コンソール入力バー（Python input() 用） -->
           <form class="console-input-bar" id="consoleInputForm">
             <div class="console-input-prompt" title="ช่องป้อนข้อมูลอินพุต">
               <svg
@@ -423,7 +423,7 @@
         </section>
       </main>
 
-      <!-- Footer Status Bar -->
+      <!-- フッターのステータスバー -->
       <footer class="statusbar">
         <div class="status-left">
           <span id="editorCursor">บรรทัด 1, คอลัมน์ 1</span>
@@ -446,13 +446,13 @@
         </div>
       </footer>
 
-      <!-- Toast Notification -->
+      <!-- トースト通知 -->
       <div id="toastContainer" class="toast-container"></div>
 
 
     </div>
 
-    <!-- Monaco loader -->
+    <!-- Monaco ローダー -->
     <script src="../../node_modules/monaco-editor/min/vs/loader.js"></script>
     <script src="python-intellisense.js"></script>
     <script src="app.js"></script>

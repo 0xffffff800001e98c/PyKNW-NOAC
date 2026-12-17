@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('pyknwAPI', {
-  // Window Controls (Custom VS Code titlebar)
+  // ウィンドウ操作（カスタム VS Code タイトルバー）
   minimizeWindow: () => ipcRenderer.invoke('window:minimize'),
   maximizeWindow: () => ipcRenderer.invoke('window:maximize'),
   closeWindow: () => ipcRenderer.invoke('window:close'),
@@ -13,7 +13,7 @@ contextBridge.exposeInMainWorld('pyknwAPI', {
     return () => ipcRenderer.removeListener('window:maximize-change', handler);
   },
 
-  // File operations
+  // ファイル操作
   openFile: () => ipcRenderer.invoke('dialog:open-file'),
   saveFile: (filePath, content) => ipcRenderer.invoke('fs:save-file', { filePath, content }),
   saveFileDialog: (defaultName) => ipcRenderer.invoke('dialog:save-file', defaultName),
@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld('pyknwAPI', {
     ipcRenderer.on('app:open-file', (event, data) => callback(data));
   },
 
-  // Python Execution
+  // Python の実行
   runCode: (code, filePath, stepDelay = 0.3) => ipcRenderer.invoke('python:run', { code, filePath, stepDelay }),
   stopCode: () => ipcRenderer.invoke('python:stop'),
   sendStdin: (text) => ipcRenderer.invoke('python:stdin', text),
@@ -47,13 +47,13 @@ contextBridge.exposeInMainWorld('pyknwAPI', {
     return () => ipcRenderer.removeListener('python:exit', handler);
   },
 
-  // App details
+  // アプリの詳細
   getAppName: () => ipcRenderer.invoke('app:get-product-name'),
   getAppInfo: () => ipcRenderer.invoke('app:get-info'),
   getAppVersion: () => ipcRenderer.invoke('app:get-version'),
   getPythonInfo: () => ipcRenderer.invoke('python:get-info'),
 
-  // Native Clipboard operations
+  // ネイティブクリップボード操作
   readClipboard: () => ipcRenderer.invoke('clipboard:read-text'),
   writeClipboard: (text) => ipcRenderer.invoke('clipboard:write-text', text),
 

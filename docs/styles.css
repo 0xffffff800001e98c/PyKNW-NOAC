@@ -36,14 +36,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Container */
+/* コンテナ */
 .container {
   max-width: 1120px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/* Navigation Bar */
+/* ナビゲーションバー */
 .navbar {
   position: sticky;
   top: 0;
@@ -138,7 +138,7 @@ body {
   color: #0f172a;
 }
 
-/* Hero Section */
+/* ヒーローセクション */
 .hero-section {
   padding: 70px 0 60px;
   text-align: center;
@@ -214,7 +214,7 @@ body {
   margin-right: auto;
 }
 
-/* Call to Action Buttons */
+/* アクションボタン */
 .hero-actions {
   display: flex;
   flex-direction: column;
@@ -290,7 +290,7 @@ body {
   color: var(--text-muted);
 }
 
-/* Hero App Preview Mockup with Real Screenshot */
+/* 実際のスクリーンショットを使ったアプリプレビュー */
 .preview-container {
   margin-top: 24px;
   border-radius: 10px;
@@ -354,7 +354,7 @@ body {
   object-fit: cover;
 }
 
-/* Showcase Section (Thai Error Diagnostics Feature) */
+/* 紹介セクション（タイ語エラー診断機能） */
 .showcase-section {
   padding: 70px 0 80px;
   background: #ffffff;
@@ -434,7 +434,7 @@ body {
   text-align: center;
 }
 
-/* Features Grid */
+/* 機能一覧グリッド */
 .features-section {
   padding: 80px 0;
   background: #f8fafc;
@@ -515,7 +515,7 @@ body {
   line-height: 1.6;
 }
 
-/* Specs / Requirements Table */
+/* 仕様・動作要件表 */
 .specs-section {
   padding: 70px 0;
   background: #ffffff;
@@ -567,7 +567,7 @@ body {
   color: #0f172a;
 }
 
-/* In-Page Toast Notification (Soft Blue/White Style) */
+/* ページ内トースト通知（淡い青／白のスタイル） */
 .download-toast {
   position: fixed;
   bottom: 24px;
@@ -615,7 +615,7 @@ body {
   color: #475569;
 }
 
-/* Footer */
+/* フッター */
 .footer {
   padding: 40px 0;
   background: #f8fafc;

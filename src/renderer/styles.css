@@ -42,7 +42,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Custom Frameless Titlebar (VS Code Style)            */
+/* カスタムのフレームレスタイトルバー（VS Code スタイル） */
 /* ==================================================== */
 .custom-titlebar {
   height: 38px;
@@ -96,7 +96,7 @@ html, body {
   -webkit-app-region: no-drag;
 }
 
-/* Flat Toolbar Buttons (VS Code Style) */
+/* フラットなツールバーボタン（VS Code スタイル） */
 .tool-btn {
   display: inline-flex;
   align-items: center;
@@ -136,7 +136,7 @@ html, body {
   cursor: default;
 }
 
-/* Solid Run Button (แบบเดิม) */
+/* 塗りつぶし形式の実行ボタン（従来型） */
 .btn-run {
   background: #14532d;
   color: #86efac;
@@ -155,7 +155,7 @@ html, body {
   background: #15803d;
 }
 
-/* Solid Stop Button (แบบเดิม) */
+/* 塗りつぶし形式の停止ボタン（従来型） */
 .btn-stop {
   background: #450a0a;
   color: #fca5a5;
@@ -174,7 +174,7 @@ html, body {
   background: #991b1b;
 }
 
-/* Flat Step Delay Button */
+/* フラットなステップ遅延ボタン */
 .btn-trace {
   background: transparent;
   border: none;
@@ -227,7 +227,7 @@ html, body {
 
 
 
-/* Window Minimize, Maximize, Close Buttons */
+/* ウィンドウの最小化・最大化・閉じるボタン */
 .window-controls {
   display: flex;
   align-items: center;
@@ -259,7 +259,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Main Workspace Layout (Supports Bottom or Right Dock)*/
+/* メイン作業領域のレイアウト（下部または右側へのドッキングに対応） */
 /* ==================================================== */
 .workspace {
   flex: 1;
@@ -268,7 +268,7 @@ html, body {
   overflow: hidden;
 }
 
-/* Bottom Dock Layout */
+/* 下部ドッキングレイアウト */
 .workspace.dock-bottom {
   flex-direction: column;
 }
@@ -293,7 +293,7 @@ html, body {
   border-bottom: 1px solid #141416;
 }
 
-/* Right Side Dock Layout */
+/* 右側ドッキングレイアウト */
 .workspace.dock-right {
   flex-direction: row;
 }
@@ -330,7 +330,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Code Editor Section & Multi-Tab System               */
+/* コードエディター領域とマルチタブシステム */
 /* ==================================================== */
 .editor-section {
   display: flex;
@@ -339,7 +339,7 @@ html, body {
   background-color: var(--bg-editor);
 }
 
-/* Tabs Bar (VS Code style) */
+/* タブバー（VS Code スタイル） */
 .tabs-header {
   height: 35px;
   background-color: var(--bg-tabs);
@@ -413,7 +413,7 @@ html, body {
   border-top: 2px solid var(--accent-blue);
 }
 
-/* Tab Drag and Drop Reordering */
+/* ドラッグ＆ドロップによるタブの並べ替え */
 .code-tab.tab-dragging {
   opacity: 0.5;
   background-color: var(--border-active) !important;
@@ -529,7 +529,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Tamper Warning Banner & Blocked Run State            */
+/* 改ざん警告バナーと実行ブロック状態 */
 /* ==================================================== */
 .tamper-banner {
   background: #3b0707;
@@ -589,7 +589,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Line Execution Highlight (Step Trace)                */
+/* 行実行ハイライト（ステップトレース） */
 /* ==================================================== */
 .current-exec-line {
   background: rgba(234, 179, 8, 0.22) !important;
@@ -629,7 +629,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Stray / Invisible Thai Mark Indicator                */
+/* 不要なタイ文字・不可視文字のインジケーター */
 /* ==================================================== */
 .thai-stray-mark {
   background-color: rgba(239, 68, 68, 0.3) !important;
@@ -664,7 +664,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Console / Terminal Section (Separate Panel)          */
+/* コンソール／ターミナル領域（独立パネル） */
 /* ==================================================== */
 .output-section {
   background: var(--bg-panel);
@@ -802,7 +802,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Interactive Console Input Bar (input() support)      */
+/* 対話型コンソール入力バー（input() 対応） */
 /* ==================================================== */
 .console-input-bar {
   display: flex;
@@ -886,7 +886,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Status Bar                                           */
+/* ステータスバー */
 /* ==================================================== */
 .statusbar {
   height: 24px;
@@ -944,7 +944,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Toast Notifications                                  */
+/* トースト通知 */
 /* ==================================================== */
 .toast-container {
   position: fixed;
@@ -1003,7 +1003,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Toolbar Update Button & Badge                        */
+/* ツールバーの更新ボタンとバッジ */
 /* ==================================================== */
 .tool-btn.btn-update {
   background: transparent !important;
@@ -1039,7 +1039,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Update Modal Backdrop & Card                         */
+/* 更新モーダルの背景とカード */
 /* ==================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1187,7 +1187,7 @@ html, body {
   user-select: text;
 }
 
-/* Download Progress Section */
+/* ダウンロード進行状況セクション */
 .update-progress-section {
   background: #121214;
   border: 1px solid #27272a;
@@ -1276,7 +1276,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* Light Theme Variables and Component Overrides       */
+/* ライトテーマの変数とコンポーネントの上書き設定 */
 /* ==================================================== */
 [data-theme="light"] {
   --bg-window: #f3f3f3;
