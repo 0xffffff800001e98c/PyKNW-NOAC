@@ -1,10 +1,16 @@
-# 📦 บันทึกการอัปเดต KNW-Py v1.3.1 (Release Notes)
+# PyKNW Studio — Release Notes
 
-### ✨ สิ่งที่เพิ่มเข้ามาใหม่และแก้ไข (Updates & Improvements)
+## Updates & Improvements
 
-- 🚀 **อัปเดตอัตโนมัติแบบไม่ต้องกดติดตั้งเอง (Silent Auto-Install & Relaunch)**: เมื่อกดอัปเดตโปรแกรม ระบบจะดาวน์โหลด ติดตั้งทับ และเปิดโปรแกรมเวอร์ชันใหม่ให้อัตโนมัติ ไม่ต้องกด Next/Install ด้วยตัวเอง
-- 🖥️ **รองรับการสั่งอัปเดตผ่าน CLI (`--update`)**: สามารถสั่งอัปเดตแบบเงียบผ่าน Command Line หรือระบบจัดการห้องคอมพิวเตอร์ (เช่น Veyon) ได้ทันทีโดยไม่ต้องเปิดหน้าต่างโปรแกรม
-- ⌨️ **แก้ไขปัญหาอยู่ดีๆ พิมพ์โค้ดไม่ได้**: เปลี่ยนหน้าต่างยืนยันการปิดแท็บเป็น Native Async Dialog และเพิ่มระบบคืน Focus ให้ Editor อัตโนมัติ ป้องกันอาการค้างจากการใช้ `confirm()` บน Windows
--
--
--
+- **Anti-cheat removal:** Anti-cheat enforcement, external-paste restrictions, and file-tampering/signature checks are not part of this build. `.pyknw` files can be edited with external text editors and opened as ordinary source files.
+- **Linux support:** Added Linux AppImage packaging. Linux uses the system-installed `python3` runtime; install your distribution's Tkinter package (for example, `python3-tk`) to run Tkinter GUI applications.
+- **Offline IntelliSense & Auto-Complete:** Upstream v1.3.3 documents Tkinter import suggestions, widget/member completion using type inference, and widget/layout keyword-argument suggestions.
+- **Thai Hover Documentation & Parameter Hints:** Upstream v1.3.3 documents Thai Tkinter hover explanations and parameter signature hints.
+- **Tkinter Starter Snippets:** Upstream v1.3.3 documents `tkapp` and `tkclass` starter snippets for basic Tkinter GUI structures.
+- **Documentation:** Thai is now the main README language, with Czech, English, Simplified Chinese, and Japanese translations.
+
+## Platform Notes
+
+- **Windows:** Uses the bundled Python 3.11.9 and Tcl/Tk runtime.
+- **Linux:** Uses the system Python 3 installation and the Tkinter package supplied by the distribution.
+

@@ -1,6 +1,10 @@
 # PyKNW Studio
 
-[Čeština](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [ไทย](README.th.md)
+[ไทย](README.md) · [Čeština](README.cs.md) · [English](README.en.md) · [简体中文](README.zh-CN.md)
+
+
+
+
 
 
 
@@ -36,18 +40,30 @@
 8. **ドッキング可能なコンソールレイアウト**
    * コンソールの位置を **下部（Dock Bottom）** と **右側（Dock Right）** の間で即座に切り替えられます。
    * リサイズバーは選択したレイアウトに応じて幅または高さを調整します。
-9. **外部からの貼り付け防止と不正防止メタデータ署名**
-   * **外部からの貼り付けをブロック：** コピーと貼り付けは、アプリケーション内でコピーしたコードに限り許可されます。ドラッグ＆ドロップとブラウザーからの貼り付けもブロックします。
-   * **Notepad での不正編集を検出（コンテナーセキュリティ）：** `.pyknw` ファイルはコンテナー形式で保存され、HMAC-SHA256 の暗号署名が付与されます。
-   * 学習者が Notepad でファイルを開き、密かにコードを貼り付けたり編集したりした場合、PyKNW Studio で再度開くと改変を検出します。
-     - アプリケーション上部に赤い警告バナーを表示します：`外部プログラム（Notepad）によるファイルの変更を検出しました`。
-     - ファイルタブに警告マークを表示します。
-     - **[実行]** ボタンを直ちに無効化し、アプリケーション内で作成されていないコードは実行できません。
-     - 上書き保存によって署名を偽装することはできません。学習者は新しいタブを開き、自分でコードを入力して練習する必要があります。
-10. **ベクターアイコン UI**
+9. **ベクターアイコン UI**
     * すべてのアイコンに SVG ベクターアイコンを使用した Modern Dark IDE デザインです（絵文字は使用しません）。
 
 ---
+
+
+## 最新の upstream 更新で追加された機能
+
+1. **オフライン IntelliSense・自動補完**
+   * `import tk` または `from tkinter import ...` と入力すると、`tkinter`、`tkinter as tk`、`ttk`、`messagebox`、`filedialog`、`simpledialog`、`colorchooser`、`font`、`scrolledtext` などの Tkinter モジュール、関連ウィジェット、定数を自動で候補表示します。
+   * ウィジェットの型を推測して、関連するメソッドやメンバーを提案します。たとえば `root = tk.Tk()` の後に `root.`、`entry = tk.Entry(...)` の後に `entry.` と入力すると候補が表示されます。
+   * `text=`、`font=`、`bg=`、`fg=`、`command=`、`side=`、`fill=`、`padx=`、`pady=`、`row=`、`column=` など、ウィジェットやレイアウトのオプションを単一行・複数行の呼び出しで補完します。
+2. **タイ語のホバードキュメントとパラメータヒント**
+   * `(` または `,` を入力するとパラメータのシグネチャを表示し、Tkinter のクラスやメソッドにマウスを合わせるとタイ語の使用説明を表示します。
+3. **Tkinter スタータースニペット**
+   * `tkapp` または `tkclass` と入力して Tab/Enter を押すと、Tkinter GUI アプリの基本構造を挿入できます。
+
+
+## Linux 対応
+
+* Linux 向けに **AppImage** パッケージを提供します。Linux では Windows 向けの同梱 Python ランタイムではなく、`python3` からシステムにインストールされた Python を使用します。
+* Tkinter GUI を実行するには、Python 3 とディストリビューションの Tkinter パッケージ（Debian/Ubuntu の場合は `python3-tk` など）をインストールしてください。
+* Windows では、引き続き同梱の Python 3.11.9 と Tcl/Tk を使用します。
+* AppImage をダウンロードし、実行権限を付与してから直接起動してください。
 
 ## プロジェクト構成
 
@@ -63,7 +79,7 @@ python_editor/
 │   └── renderer/
 │       ├── index.html         # アプリケーションウィンドウの構造
 │       ├── styles.css         # UI テーマ（VS Code Dark Modern）
-│       └── app.js             # Monaco Editor 設定、貼り付け防止、ターミナル出力
+│       └── app.js             # Monaco Editor 設定、Python IntelliSense、ターミナル出力
 ├── demo.pyknw                 # .pyknw のテスト用サンプルファイル
 └── package.json               # 依存関係とビルド設定
 ```

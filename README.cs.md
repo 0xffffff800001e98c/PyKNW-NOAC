@@ -1,6 +1,10 @@
 # PyKNW Studio
 
-[English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [ไทย](README.th.md)
+[ไทย](README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+
+
+
 
 
 
@@ -36,18 +40,30 @@ Desktopová aplikace pro editaci kódu v Pythonu vytvořená pomocí **Electron 
 8. **Přemístitelné rozvržení konzole**
    * Polohu konzole lze okamžitě přepínat mezi **spodním ukotvením (Dock Bottom)** a **pravým ukotvením (Dock Right)**.
    * Změna velikosti upravuje šířku nebo výšku podle zvoleného rozvržení.
-9. **Blokování externího vkládání a podpis metadat proti podvádění**
-   * **Blokování externího vkládání:** Kopírovat a vkládat lze pouze kód zkopírovaný uvnitř aplikace. Přetahování souborů a vkládání z prohlížeče je blokováno.
-   * **Detekce neoprávněných úprav v Poznámkovém bloku (zabezpečení kontejneru):** Soubory `.pyknw` se ukládají ve formátu kontejneru s kryptografickým podpisem HMAC-SHA256.
-   * Pokud student otevře soubor v Poznámkovém bloku a tajně do něj vloží nebo upraví kód, PyKNW Studio při opětovném otevření změnu rozpozná:
-     - V horní části aplikace se zobrazí červený varovný pruh: `Byla zjištěna změna souboru v externím programu (Poznámkový blok)`.
-     - Na kartě souboru se zobrazí varovná značka.
-     - Tlačítko **[Spustit]** se okamžitě zablokuje. Nelze spustit kód, který nebyl napsán přímo v aplikaci.
-     - Přepsáním souboru nelze zfalšovat platný podpis. Student musí otevřít novou kartu a procvičit si vlastní psaní kódu.
-10. **Uživatelské rozhraní s vektorovými ikonami**
+9. **Uživatelské rozhraní s vektorovými ikonami**
     * Design Modern Dark IDE používá výhradně vektorové ikony SVG (bez emoji).
 
 ---
+
+
+## Nové funkce z nejnovější aktualizace upstreamu
+
+1. **Offline IntelliSense a automatické doplňování**
+   * Při psaní `import tk` nebo `from tkinter import ...` automaticky nabízí moduly a členy Tkinteru, včetně `tkinter`, `tkinter as tk`, `ttk`, `messagebox`, `filedialog`, `simpledialog`, `colorchooser`, `font`, `scrolledtext` a souvisejících widgetů a konstant.
+   * Podle typu widgetu nabízí odpovídající metody a členy. Například po `root = tk.Tk()` nabídne doplnění pro `root.` a po `entry = tk.Entry(...)` pro `entry.`.
+   * Nabízí parametry widgetů a rozvržení, například `text=`, `font=`, `bg=`, `fg=`, `command=`, `side=`, `fill=`, `padx=`, `pady=`, `row=` a `column=`, a to v jednořádkových i víceřádkových voláních.
+2. **Thajská dokumentace při najetí myší a nápověda parametrů**
+   * Při psaní `(` nebo `,` zobrazuje signatury parametrů a při najetí na třídy či metody Tkinteru ukazuje thajské vysvětlení jejich použití.
+3. **Startovací úryvky Tkinteru**
+   * Zadejte `tkapp` nebo `tkclass` a stiskněte Tab/Enter pro vložení základní struktury aplikace GUI v Tkinteru.
+
+
+## Podpora Linuxu
+
+* Pro Linux je k dispozici balíček **AppImage**. Linux používá systémový Python dostupný přes `python3`, nikoli Python runtime zabudovaný pro Windows.
+* Pro spouštění GUI aplikací Tkinter nainstalujte Python 3 a balíček Tkinter vaší distribuce (například `python3-tk` v Debianu/Ubuntu).
+* Ve Windows aplikace nadále používá přibalený Python 3.11.9 a Tcl/Tk.
+* Stáhněte AppImage, nastavte mu oprávnění ke spuštění a spusťte jej přímo.
 
 ## Struktura projektu
 
@@ -63,7 +79,7 @@ python_editor/
 │   └── renderer/
 │       ├── index.html         # Struktura okna aplikace
 │       ├── styles.css         # Motiv UI (VS Code Dark Modern)
-│       └── app.js             # Konfigurace Monaco Editoru, ochrana proti vkládání, výstup terminálu
+│       └── app.js             # Konfigurace Monaco Editoru, Python IntelliSense, výstup terminálu
 ├── demo.pyknw                 # Ukázkový testovací soubor .pyknw
 └── package.json               # Závislosti a konfigurace sestavení
 ```

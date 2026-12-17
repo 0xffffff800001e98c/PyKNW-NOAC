@@ -1,6 +1,10 @@
 # PyKNW Studio
 
-[Čeština](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [ไทย](README.th.md)
+[ไทย](README.md) · [Čeština](README.cs.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+
+
+
 
 
 
@@ -36,18 +40,30 @@ A Python code editor desktop application built with **Electron + Monaco Editor**
 8. **Dockable Console Layout**
    * Switch the Console between **Dock Bottom** and **Dock Right** instantly.
    * The resizer adjusts the width or height according to the selected layout.
-9. **Anti-External Paste & Anti-Cheat Metadata Signature**
-   * **External paste blocking:** Copying and pasting is allowed only for code copied from within the application. Drag and drop and pasting from browsers are blocked.
-   * **Detection of unauthorized edits in Notepad (Container Security):** `.pyknw` files are saved in a container format with an HMAC-SHA256 cryptographic signature.
-   * If a student opens a file in Notepad and secretly pastes or edits code, PyKNW Studio detects the modification when the file is opened again:
-     - A red warning banner appears at the top of the application: `External modification detected (Notepad)`.
-     - A warning marker appears on the file tab.
-     - The **[Run]** button is blocked immediately. Code that was not written inside the application cannot be executed.
-     - Saving over the file to forge a clean signature is not allowed. The student must open a new tab and practice typing the code themselves.
-10. **Vector Icon UI**
+9. **Vector Icon UI**
     * A Modern Dark IDE design using vector SVG icons throughout (no Emoji).
 
 ---
+
+
+## New Features in the Latest Upstream Update
+
+1. **Offline IntelliSense & Auto-Complete**
+   * Automatically suggests Tkinter modules and members when typing `import tk` or `from tkinter import ...`, including `tkinter`, `tkinter as tk`, `ttk`, `messagebox`, `filedialog`, `simpledialog`, `colorchooser`, `font`, `scrolledtext`, and related widgets/constants.
+   * Uses widget type inference to suggest relevant methods and members. For example, type `root.` after `root = tk.Tk()` or `entry.` after `entry = tk.Entry(...)`.
+   * Suggests widget and layout options such as `text=`, `font=`, `bg=`, `fg=`, `command=`, `side=`, `fill=`, `padx=`, `pady=`, `row=`, and `column=` across single-line and multi-line calls.
+2. **Thai Hover Documentation & Parameter Hints**
+   * Shows function parameter signatures when typing `(` or `,`, and displays Thai usage explanations when hovering over Tkinter classes and methods.
+3. **Tkinter Starter Snippets**
+   * Type `tkapp` or `tkclass`, then press Tab/Enter to insert a starter structure for a Tkinter GUI application.
+
+
+## Linux Support
+
+* A Linux **AppImage** package is available. Linux runs the system-installed Python interpreter through `python3` instead of using the Windows-embedded Python runtime.
+* Install Python 3 and your distribution's Tkinter package (for example, `python3-tk` on Debian/Ubuntu) before running Tkinter GUI applications.
+* On Windows, the application continues to use the bundled Python 3.11.9 runtime and Tcl/Tk.
+* Download the AppImage, mark it as executable, and launch it directly.
 
 ## Project Structure
 
@@ -63,7 +79,7 @@ python_editor/
 │   └── renderer/
 │       ├── index.html         # Application window structure
 │       ├── styles.css         # UI Theme (VS Code Dark Modern)
-│       └── app.js             # Monaco Editor Config, Anti-Paste Shield, Terminal Output
+│       └── app.js             # Monaco Editor Config, Python IntelliSense, Terminal Output
 ├── demo.pyknw                 # Sample .pyknw test file
 └── package.json               # Dependencies and build configuration
 ```
