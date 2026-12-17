@@ -1,4 +1,4 @@
-// PyKNW Studio - アプリケーションコントローラー
+// PyKNW Studio - Application Controller
 let editor = null;
 let tabs = [];
 let activeTabId = null;
@@ -6,13 +6,13 @@ let tabCounter = 1;
 let isRunning = false;
 let isDockRight = false;
 
-// ズーム設定
+// Zoom configuration
 const DEFAULT_FONT_SIZE = 14;
 const DEFAULT_CONSOLE_FONT_SIZE = 12.5;
 let currentFontSize = DEFAULT_FONT_SIZE;
 let currentConsoleFontSize = DEFAULT_CONSOLE_FONT_SIZE;
 
-// 製品名の同期（package.json を唯一の情報源とします）
+// Product Name Synchronization (Single Source of Truth from package.json)
 let APP_PRODUCT_NAME = 'KNW-Py';
 
 async function syncAppInfo() {
@@ -33,7 +33,7 @@ async function syncAppInfo() {
 
 syncAppInfo();
 
-// UI 要素
+// UI Elements
 const workspaceContainer = document.getElementById('workspaceContainer');
 const tabsContainer = document.getElementById('tabsContainer');
 const btnNewTab = document.getElementById('btnNewTab');
@@ -63,16 +63,15 @@ const editorZoomEl = document.getElementById('editorZoom');
 const tabCountStatusEl = document.getElementById('tabCountStatus');
 const appVersionStatus = document.getElementById('appVersionStatus');
 const panelResizer = document.getElementById('panelResizer');
-const tamperBanner = document.getElementById('tamperBanner');
 
-// ウィンドウ操作要素
+// Window Control Elements
 const winMinBtn = document.getElementById('winMinBtn');
 const winMaxBtn = document.getElementById('winMaxBtn');
 const winMaxIcon = document.getElementById('winMaxIcon');
 const winCloseBtn = document.getElementById('winCloseBtn');
 
 // ==========================================
-// テーマ管理（ダーク／ライトテーマの切り替え）
+// Theme Management (Dark / Light Theme Toggle)
 // ==========================================
 let currentTheme = localStorage.getItem('pyknw_theme') || 'dark';
 
@@ -107,19 +106,22 @@ function toggleTheme() {
   applyTheme(currentTheme === 'light' ? 'dark' : 'light');
 }
 
-// 読み込みを高速化するため、保存済みのテーマをすぐに適用します。
+// Apply saved theme immediately for fast load
 applyTheme(currentTheme);
 
 // ==========================================
-// Monaco エディターとアプリケーションを初期化します。
+// Initialize Monaco Editor & Application
 // ==========================================
 require.config({ paths: { vs: '../../node_modules/monaco-editor/min/vs' } });
 
 require(['vs/editor/editor.main'], function () {
-  // 1. Python Language Server に .pyknw を登録します。
+  // 1. Register .pyknw with Python Language Server & Built-in Tkinter IntelliSense
   monaco.languages.register({ id: 'python', extensions: ['.py', '.pyknw'], aliases: ['PyKNW', 'pyknw'] });
+  if (typeof window.registerPythonIntelliSense === 'function') {
+    window.registerPythonIntelliSense(monaco);
+  }
 
-  // 2. Monaco エディターのインスタンスを作成します。
+  // 2. Create Monaco Editor instance
   editor = monaco.editor.create(document.getElementById('editorContainer'), {
     theme: currentTheme === 'light' ? 'vs' : 'vs-dark',
     automaticLayout: true,
@@ -130,7 +132,10 @@ require(['vs/editor/editor.main'], function () {
     tabSize: 4,
     renderLineHighlight: 'all',
     bracketPairColorization: { enabled: true },
-    mouseWheelZoom: false, // 統合ズームコントローラーで直接処理します。
+    quickSuggestions: { other: true, comments: false, strings: false },
+    suggestOnTriggerCharacters: true,
+    parameterHints: { enabled: true },
+    mouseWheelZoom: false, // Handled directly by our unified zoom controller
     unicodeHighlight: {
       invisibleCharacters: true,
       ambiguousCharacters: true,
@@ -139,18 +144,19 @@ require(['vs/editor/editor.main'], function () {
     }
   });
 
-  // カーソル位置を追跡します。
+  // Track cursor position
   editor.onDidChangeCursorPosition((e) => {
     editorCursorEl.textContent = `บรรทัด ${e.position.lineNumber}, คอลัมน์ ${e.position.column}`;
   });
 
-  // キーボードショートカットを設定します。
+  
+  // Setup Keyboard Shortcuts (Hotkeys)
   setupShortcuts();
 
-  // ウィンドウ操作を設定します（フレームレスタイトルバー）。
+  // Setup Window Controls (Frameless Titlebar)
   setupWindowControls();
 
-  // エディターのコンテキストメニューを設定します：不要なタイ語記号の除去
+  // Setup Editor Context Menu: Clean Stray Thai Marks
   editor.addAction({
     id: 'pyknw-clean-thai-marks',
     label: 'ลบสระ/วรรณยุกต์ไทยที่มองไม่เห็น (Clean Stray Thai Marks)',
@@ -162,7 +168,7 @@ require(['vs/editor/editor.main'], function () {
     run: () => cleanCurrentTabThaiMarks()
   });
 
-  // エディターのコンテキストメニューを設定します（右クリック操作：拡大、縮小、リセット）。
+  // Setup Editor Context Menu (Right-Click Actions: Zoom In, Out, Reset)
   editor.addAction({
     id: 'pyknw-zoom-in',
     label: 'ขยายหน้าโค้ด (Zoom In)',
@@ -187,7 +193,7 @@ require(['vs/editor/editor.main'], function () {
     run: () => resetZoom()
   });
 
-  // 最初のデモタブを作成します。
+  // Create initial demo tab
   const sampleCode = `# ${APP_PRODUCT_NAME} - โปรแกรมเขียนโค้ดภาษา Python (.pyknw)
 # ทำงานได้ทันทีโดยไม่ต้องติดตั้ง Python ลงในเครื่อง
 # ----------------------------------------------------
@@ -204,7 +210,7 @@ if __name__ == "__main__":
 });
 
 // ==========================================
-// マルチタブ管理
+// Multi-Tab Management
 // ==========================================
 function createTab(title, content = '', filePath = null) {
   const tabId = `tab_${Date.now()}_${tabCounter++}`;
@@ -265,16 +271,8 @@ function switchTab(tabId) {
 
   renderTabs();
   updateTitleBar();
-  updateTamperStatus();
 }
 
-function updateTamperStatus() {
-  if (tamperBanner) tamperBanner.style.display = 'none';
-  if (btnRunStop && !isRunning) {
-    btnRunStop.title = 'รันไฟล์ปัจจุบัน (F5 หรือ Ctrl+Enter)';
-  }
-  if (editor) editor.layout();
-}
 
 let isConfirmingTabClose = false;
 
@@ -324,7 +322,7 @@ async function closeTab(tabId, e) {
 }
 
 // ==========================================
-// タブのドラッグ＆ドロップ制御（ポインター／マウスエンジン）
+// Tab Drag and Drop Controller (Pointer/Mouse Engine)
 // ==========================================
 let tabDragState = null;
 let justFinishedTabDrag = false;
@@ -377,7 +375,7 @@ function initTabDragController() {
     const lastTabEl = tabElements[tabElements.length - 1];
     const lastTabRect = lastTabEl.getBoundingClientRect();
 
-    // マウスが最後のタブより右側（タブバーの空白部分を含む）にある場合
+    // If mouse is to the right of the last tab (including empty space of tab bar)
     if (e.clientX >= lastTabRect.right) {
       tabDragState.targetTabId = lastTabEl.dataset.tabId;
       tabDragState.insertPosition = 'after';
@@ -387,7 +385,7 @@ function initTabDragController() {
       return;
     }
 
-    // マウスが最初のタブより左側にある場合
+    // If mouse is to the left of the first tab
     const firstTabEl = tabElements[0];
     const firstTabRect = firstTabEl.getBoundingClientRect();
     if (e.clientX <= firstTabRect.left) {
@@ -399,7 +397,7 @@ function initTabDragController() {
       return;
     }
 
-    // それ以外の場合、マウスがどのタブ上にあるかを調べます。
+    // Otherwise, find which tab the mouse is over
     for (let i = 0; i < tabElements.length; i++) {
       const el = tabElements[i];
       const rect = el.getBoundingClientRect();
@@ -516,7 +514,7 @@ function renderTabs() {
 
   tabCountStatusEl.textContent = `เปิดอยู่ ${tabs.length} แท็บ`;
 
-  // 終了時の保護のため、未保存状態をメインプロセスと同期します。
+  // Synchronize unsaved status with main process for quit protection
   if (window.pyknwAPI && window.pyknwAPI.setUnsavedStatus) {
     const dirtyList = tabs.filter(t => t.isDirty).map(t => t.title);
     window.pyknwAPI.setUnsavedStatus(dirtyList);
@@ -537,7 +535,7 @@ function updateTitleBar() {
 }
 
 // ==========================================
-// ズーム操作（単一の基準で一元管理）
+// Zoom Controls (Unified Source of Truth)
 // ==========================================
 let zoomToastTimeout = null;
 let currentZoomToast = null;
@@ -569,7 +567,7 @@ function showZoomToast(message) {
   }, 1200);
 }
 
-// エディターのズーム（Ctrl + Plus、Ctrl + Minus、Ctrl + 0、または Ctrl + スクロール）
+// Editor Zoom (Ctrl + Plus, Ctrl + Minus, Ctrl + 0, or Ctrl + Scroll)
 function zoomIn() {
   currentFontSize = Math.min(36, currentFontSize + 1);
   if (editor) editor.updateOptions({ fontSize: currentFontSize });
@@ -591,7 +589,7 @@ function resetZoom() {
   showZoomToast('ขยายหน้าโค้ด: 100%');
 }
 
-// コンソールのズーム（独立して制御）
+// Console Zoom - Controlled independently
 function applyConsoleZoom() {
   if (outputBody) {
     outputBody.style.fontSize = `${currentConsoleFontSize}px`;
@@ -618,7 +616,7 @@ function updateZoomUI() {
 }
 
 // ==========================================
-// タイ語の不要な記号／不可視文字の検出と除去
+// Thai Stray / Invisible Mark Detection & Cleanup
 // ==========================================
 const THAI_CONSONANTS_REGEX = /[\u0E01-\u0E2E]/;
 
@@ -675,7 +673,7 @@ function scanStrayThaiMarks(code) {
       continue;
     }
 
-    // 文字列／コメントの追跡
+    // String / comment tracking
     if (!inSingleQuote && !inDoubleQuote && !inTripleSingle && !inTripleDouble) {
       if (ch === '#') {
         inComment = true;
@@ -724,7 +722,7 @@ function scanStrayThaiMarks(code) {
       continue;
     }
 
-    // 文字列およびコメントの外側
+    // Outside strings and comments
     if (!inSingleQuote && !inDoubleQuote && !inTripleSingle && !inTripleDouble && !inComment) {
       const markInfo = THAI_COMBINING_MARKS[ch];
       if (markInfo) {
@@ -758,7 +756,7 @@ function checkStrayThaiMarksForTab(tab) {
   const code = model.getValue();
   const strayMarks = scanStrayThaiMarks(code);
 
-  // 1. Monaco マーカー（赤い波線とホバーツールチップ）
+  // 1. Monaco Markers (Red wavy underline + hover tooltip)
   const markers = strayMarks.map(mark => ({
     severity: monaco.MarkerSeverity.Error,
     message: `พบสระหรือวรรณยุกต์ภาษาไทยตกค้าง: '${mark.name}' (U+${mark.hex}) ซึ่งมองไม่เห็นใน Editor กรุณาลบออก หรือคลิกขวาเลือก 'ลบสระ/วรรณยุกต์ไทยที่มองไม่เห็น'`,
@@ -769,7 +767,7 @@ function checkStrayThaiMarksForTab(tab) {
   }));
   monaco.editor.setModelMarkers(model, 'pyknw-thai-checker', markers);
 
-  // 2. Monaco 差分装飾（ゼロ幅文字上の視覚的バッジ [◌่]）
+  // 2. Monaco Delta Decorations (Visual Badge [◌่] on zero-width character)
   const newDecorations = strayMarks.map(mark => ({
     range: new monaco.Range(mark.line, mark.col, mark.line, mark.col + 1),
     options: {
@@ -803,7 +801,7 @@ function cleanCurrentTabThaiMarks() {
     return;
   }
 
-  // 文字オフセットと範囲を維持するため、編集を逆順に作成します。
+  // Create edits in reverse order so character offsets/ranges remain valid
   const edits = strayMarks.map(mark => ({
     range: new monaco.Range(mark.line, mark.col, mark.line, mark.col + 1),
     text: ''
@@ -818,7 +816,7 @@ function cleanCurrentTabThaiMarks() {
 }
 
 // ==========================================
-// コンソールレイアウトの切り替え（下部／右側）
+// Console Layout Toggle (Bottom vs Right Side)
 // ==========================================
 function toggleConsoleLayout() {
   isDockRight = !isDockRight;
@@ -844,7 +842,7 @@ function toggleConsoleLayout() {
 
 let isResizing = false;
 
-if (panelResizer) panelResizer.addEventListener('mousedown', (e) => {
+panelResizer.addEventListener('mousedown', (e) => {
   isResizing = true;
   panelResizer.classList.add('dragging');
   document.body.style.cursor = isDockRight ? 'ew-resize' : 'ns-resize';
@@ -872,14 +870,14 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => {
   if (isResizing) {
     isResizing = false;
-    if (panelResizer) panelResizer.classList.remove('dragging');
+    panelResizer.classList.remove('dragging');
     document.body.style.cursor = 'default';
     if (editor) editor.layout();
   }
 });
 
 // ==========================================
-// カスタムウィンドウ操作（フレームレスタイトルバー）
+// Custom Window Controls (Frameless Titlebar)
 // ==========================================
 function setupWindowControls() {
   winMinBtn.addEventListener('click', () => window.pyknwAPI.minimizeWindow());
@@ -905,7 +903,7 @@ function updateMaxIcon(isMax) {
 }
 
 // ==========================================
-// ステップ実行と行ハイライトの設定
+// Step Execution & Line Highlight Configuration
 // ==========================================
 const SPEED_OPTIONS = [
   { label: 'หน่วง: 0.3วิ', delay: 0.3 },
@@ -948,14 +946,14 @@ function cycleTraceSpeed() {
 }
 
 // ==========================================
-// Python の実行
+// Python Execution
 // ==========================================
 async function runCode() {
   if (isRunning) return;
   const currentTab = getCurrentTab();
   if (!currentTab) return;
 
-  // 実行前に必ずファイルを保存します（保存済みの場合は上書きし、未保存の場合は保存先を確認します）。
+  // บังคับบันทึกไฟล์ก่อนสั่งรันเสมอ (ถ้าเคยเซฟแล้วจะเซฟทับทันที ถ้ายังไม่เคยเซฟจะถามปลายทาง)
   const saved = await saveCurrentFile(false);
   if (!saved) {
     showToast('กรุณาบันทึกไฟล์ก่อนสั่งรันโค้ด', 'warning', 2500);
@@ -970,10 +968,10 @@ async function runCode() {
 
   isRunning = true;
   
-  // Python の input() 用の対話型入力欄を有効にします。
+  // Enable interactive input field for python input()
   setConsoleInputState(true);
 
-  // 統合された実行／停止ボタンを停止モードに切り替えます。
+  // Update unified Run/Stop button to Stop mode
   if (btnRunStop) {
     btnRunStop.className = 'tool-btn btn-stop';
     btnRunStop.title = 'หยุดการทำงาน (Stop)';
@@ -1009,7 +1007,7 @@ function onExecutionFinished(code, elapsed) {
   isRunning = false;
   setConsoleInputState(false);
 
-  // 統合された実行／停止ボタンを実行モードに戻します。
+  // Restore unified Run/Stop button to Run mode
   if (btnRunStop) {
     btnRunStop.className = 'tool-btn btn-run';
     btnRunStop.title = 'รันไฟล์ปัจจุบัน (F5 หรือ Ctrl+Enter)';
@@ -1021,7 +1019,7 @@ function onExecutionFinished(code, elapsed) {
     clearHighlightLine();
     appendOutput(`\nการทำงานเสร็จสิ้นสมบูรณ์ (รหัส: ${code}) ใช้เวลา ${elapsed} วินาที\n`, 'exit-success');
   } else {
-    // エラーで実行が終了した場合、該当行を赤くハイライトします。
+    // If execution exited with error, turn the error line to RED highlight
     if (lastExecutedLine) {
       highlightLine(lastExecutedLine, true);
     }
@@ -1029,13 +1027,13 @@ function onExecutionFinished(code, elapsed) {
   }
 }
 
-// IPC リスナー
+// IPC Listeners
 window.pyknwAPI.onStep(line => highlightLine(line));
 window.pyknwAPI.onStdout(text => appendOutput(text, 'stdout'));
 window.pyknwAPI.onStderr(text => appendOutput(text, 'stderr'));
 window.pyknwAPI.onExit(({ code, elapsed }) => onExecutionFinished(code, elapsed));
 
-// OS からファイルを指定してアプリが起動された場合
+// App opened with a file from OS
 window.pyknwAPI.onFileOpenedByOS((data) => {
   if (data && data.filePath) {
     createTab(getFileName(data.filePath), data.content, data.filePath);
@@ -1043,7 +1041,7 @@ window.pyknwAPI.onFileOpenedByOS((data) => {
 });
 
 // ==========================================
-// ファイル管理
+// File Management
 // ==========================================
 function newFileTab() {
   createTab(`ไฟล์ใหม่-${tabCounter}.pyknw`, '# โค้ดภาษา Python (.pyknw)\n\n');
@@ -1073,7 +1071,7 @@ async function saveCurrentFile(forceSaveAs = false) {
   if (!currentTab.filePath || forceSaveAs) {
     const defaultName = currentTab.filePath ? getFileName(currentTab.filePath) : currentTab.title;
     const selectedPath = await window.pyknwAPI.saveFileDialog(defaultName);
-    if (!selectedPath) return false; // ユーザーがキャンセルしました。
+    if (!selectedPath) return false; // ผู้ใช้กดยกเลิก
     currentTab.filePath = selectedPath;
     currentTab.title = getFileName(selectedPath);
   }
@@ -1082,7 +1080,6 @@ async function saveCurrentFile(forceSaveAs = false) {
   currentTab.isDirty = false;
   renderTabs();
   updateTitleBar();
-  updateTamperStatus();
   showToast(`บันทึกไฟล์ ${currentTab.title} เรียบร้อย`, 'success');
   return true;
 }
@@ -1092,7 +1089,7 @@ function getFileName(pathStr) {
 }
 
 // ==========================================
-// 出力と対話型コンソール入力の補助機能
+// Output & Interactive Console Input Helpers
 // ==========================================
 function appendOutput(text, type = 'stdout') {
   const lastElem = outputBody.lastElementChild;
@@ -1127,7 +1124,7 @@ function setConsoleInputState(enabled) {
 
   if (enabled) {
     consoleInput.placeholder = 'พิมพ์ข้อมูลที่นี่ แล้วกด Enter หรือคลิก [ส่ง] เพื่อส่งให้คำสั่ง input()...';
-    // ユーザーがすぐに入力できるよう、入力欄に自動でフォーカスします。
+    // Automatically focus the input box so the user can type immediately
     setTimeout(() => consoleInput.focus(), 50);
   } else {
     consoleInput.placeholder = 'โปรแกรมไม่ได้กำลังทำงาน (กด [รัน] เพื่อเริ่มโปรแกรม)...';
@@ -1142,7 +1139,7 @@ async function sendConsoleInput(e) {
   const value = consoleInput.value;
   consoleInput.value = '';
 
-  // 入力内容が分かりやすいよう、コンソールに別の色で表示します。
+  // Echo to console in a distinguished color so the user clearly sees what was input
   appendOutput(`${value}\n`, 'stdin-echo');
 
   try {
@@ -1175,14 +1172,14 @@ function showToast(message, type = 'info', duration = 3000) {
 }
 
 // ==========================================
-// ショートカットキーの詳細設定
+// Comprehensive Hotkeys Configuration
 // ==========================================
 function setupShortcuts() {
   window.addEventListener('keydown', (e) => {
     const isCtrlOrCmd = e.ctrlKey || e.metaKey;
     const isShift = e.shiftKey;
 
-    // 1. 実行：F5 または Ctrl + Enter
+    // 1. Run: F5 or Ctrl + Enter
     if (e.key === 'F5' || (isCtrlOrCmd && e.key === 'Enter')) {
       e.preventDefault();
       runCode();
@@ -1190,56 +1187,56 @@ function setupShortcuts() {
     }
 
     if (isCtrlOrCmd) {
-      // 2. 名前を付けて保存：Ctrl + Shift + S
+      // 2. Save As: Ctrl + Shift + S
       if (isShift && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         saveCurrentFile(true);
         return;
       }
 
-      // 3. 保存：Ctrl + S
+      // 3. Save: Ctrl + S
       if (!isShift && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         saveCurrentFile(false);
         return;
       }
 
-      // 4. 開く：Ctrl + O
+      // 4. Open: Ctrl + O
       if (e.key === 'o' || e.key === 'O') {
         e.preventDefault();
         openFiles();
         return;
       }
 
-      // 5. 新しいファイルタブ：Ctrl + N
+      // 5. New File Tab: Ctrl + N
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault();
         newFileTab();
         return;
       }
 
-      // 6. 現在のタブを閉じる：Ctrl + W
+      // 6. Close Current Tab: Ctrl + W
       if (e.key === 'w' || e.key === 'W') {
         e.preventDefault();
         if (activeTabId) closeTab(activeTabId);
         return;
       }
 
-      // 7. 拡大：Ctrl + Plus／Ctrl + Equal／Ctrl + NumpadAdd
+      // 7. Zoom In: Ctrl + Plus / Ctrl + Equal / Ctrl + NumpadAdd
       if (e.key === '=' || e.key === '+' || e.code === 'NumpadAdd') {
         e.preventDefault();
         zoomIn();
         return;
       }
 
-      // 8. 縮小：Ctrl + Minus／Ctrl + NumpadSubtract
+      // 8. Zoom Out: Ctrl + Minus / Ctrl + NumpadSubtract
       if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') {
         e.preventDefault();
         zoomOut();
         return;
       }
 
-      // 9. ズームをリセット：Ctrl + 0／Ctrl + Numpad0
+      // 9. Reset Zoom: Ctrl + 0 / Ctrl + Numpad0
       if (e.key === '0' || e.code === 'Numpad0') {
         e.preventDefault();
         resetZoom();
@@ -1249,7 +1246,7 @@ function setupShortcuts() {
   });
 }
 
-// イベントリスナー
+// Event Listeners
 btnNewTab.addEventListener('click', newFileTab);
 btnNew.addEventListener('click', newFileTab);
 btnOpen.addEventListener('click', openFiles);
@@ -1258,19 +1255,19 @@ if (btnSaveAs) btnSaveAs.addEventListener('click', () => saveCurrentFile(true));
 if (btnRunStop) btnRunStop.addEventListener('click', () => { if (isRunning) stopCode(); else runCode(); });
 if (btnTraceSpeed) btnTraceSpeed.addEventListener('click', cycleTraceSpeed);
 if (btnThemeToggle) btnThemeToggle.addEventListener('click', toggleTheme);
-if (btnClear) btnClear.addEventListener('click', clearOutput);
-if (btnToggleLayout) btnToggleLayout.addEventListener('click', toggleConsoleLayout);
+btnClear.addEventListener('click', clearOutput);
+btnToggleLayout.addEventListener('click', toggleConsoleLayout);
 
 if (btnConsoleZoomIn) btnConsoleZoomIn.addEventListener('click', zoomConsoleInOnly);
 if (btnConsoleZoomOut) btnConsoleZoomOut.addEventListener('click', zoomConsoleOutOnly);
 
-// エディターのマウスホイールズーム（Ctrl + ホイール）：ショートカットと同じ zoomIn／zoomOut を使用します。
+// Editor MouseWheel Zoom (Ctrl + Wheel) - Uses exact same zoomIn/zoomOut as Hotkeys
 const editorContainer = document.getElementById('editorContainer');
 let editorWheelDelta = 0;
 const WHEEL_SENSITIVITY = 40;
 
-// エディター領域をクリックすると、常に Monaco にキーボードフォーカスを戻します。
-if (editorContainer) editorContainer.addEventListener('mousedown', () => {
+// Ensure clicking editor area always restores keyboard focus to Monaco
+editorContainer.addEventListener('mousedown', () => {
   if (editor && !editor.hasTextFocus()) {
     setTimeout(() => {
       if (editor && !editor.hasWidgetFocus()) {
@@ -1280,7 +1277,7 @@ if (editorContainer) editorContainer.addEventListener('mousedown', () => {
   }
 });
 
-// ウィンドウが OS のフォーカスを取り戻したとき、モーダルやコンソール入力がアクティブでなければエディターのフォーカスを復元します。
+// Restore editor focus when window regains OS focus (if no modal or console input is active)
 window.addEventListener('focus', () => {
   const isConsoleFocused = consoleInput && document.activeElement === consoleInput;
   if (!isConsoleFocused && editor && (!document.activeElement || document.activeElement === document.body)) {
@@ -1288,7 +1285,7 @@ window.addEventListener('focus', () => {
   }
 });
 
-if (editorContainer) editorContainer.addEventListener('wheel', (e) => {
+editorContainer.addEventListener('wheel', (e) => {
   if (e.ctrlKey) {
     e.preventDefault();
     e.stopPropagation();
@@ -1304,9 +1301,9 @@ if (editorContainer) editorContainer.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-// コンソールのマウスホイールズーム（Ctrl + ホイール）
+// Console MouseWheel Zoom (Ctrl + Wheel)
 let consoleWheelDelta = 0;
-if (outputBody) outputBody.addEventListener('wheel', (e) => {
+outputBody.addEventListener('wheel', (e) => {
   if (e.ctrlKey) {
     e.preventDefault();
     e.stopPropagation();
@@ -1322,12 +1319,12 @@ if (outputBody) outputBody.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
-// 対話型コンソール入力リスナー
+// Interactive Console Input Listeners
 if (consoleInputForm) {
   consoleInputForm.addEventListener('submit', sendConsoleInput);
 }
 
-// コード実行中に出力領域のどこかをクリックすると、入力欄に自動でフォーカスします。
+// When clicking anywhere in the output area while code is running, auto-focus input
 if (outputBody) {
   outputBody.addEventListener('click', () => {
     if (isRunning && consoleInput && !consoleInput.disabled) {
@@ -1336,7 +1333,7 @@ if (outputBody) {
   });
 }
 
-// ステータスバーにアプリのバージョンを表示します。
+// Initialize App Version in Status Bar
 if (window.pyknwAPI && window.pyknwAPI.getAppVersion) {
   window.pyknwAPI.getAppVersion().then(ver => {
     if (appVersionStatus && ver) {
@@ -1344,3 +1341,4 @@ if (window.pyknwAPI && window.pyknwAPI.getAppVersion) {
     }
   }).catch(() => {});
 }
+

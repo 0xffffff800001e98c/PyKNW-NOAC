@@ -1,7 +1,7 @@
-// KNW-Py / PyKNW Studio - GitHub Pages コントローラー
+// KNW-Py / PyKNW Studio - GitHub Pages Controller
 const REPO_OWNER = 'nawa-dev';
 const REPO_NAME = 'PyKNW';
-const FALLBACK_VERSION = 'v1.2.0';
+const FALLBACK_VERSION = 'v1.3.3';
 const DEFAULT_PRODUCT_NAME = 'KNW-Py';
 
 let directDownloadUrl = null;
@@ -9,14 +9,14 @@ let currentFileName = `${DEFAULT_PRODUCT_NAME}-Setup.exe`;
 let currentProductName = DEFAULT_PRODUCT_NAME;
 let toastTimeout = null;
 
-// DOM の準備が完了したら初期化します。
+// Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
   syncProductNameFromRepo();
   fetchLatestReleaseInfo();
   setupDownloadButton();
 });
 
-// リポジトリ内の package.json から productName を動的に同期します。
+// Sync productName dynamically from package.json in the repository
 async function syncProductNameFromRepo() {
   try {
     const response = await fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/package.json`);
@@ -33,24 +33,24 @@ async function syncProductNameFromRepo() {
   }
 }
 
-// 更新された製品名をランディングページ内のすべての要素に適用します。
+// Apply updated product name across all elements in the landing page
 function applyProductName(name) {
-  // タイトルを更新します。
+  // Update title
   document.title = `${name} - โปรแกรมเขียนโค้ดภาษา Python สำหรับการเรียนรู้`;
 
-  // 'app-name' クラスを持つ要素を更新します。
+  // Update elements with class 'app-name'
   document.querySelectorAll('.app-name').forEach(el => {
     el.textContent = name;
   });
 
-  // ダウンロードボタンのタイトルを更新します。
+  // Update Download button title
   const btnTitle = document.getElementById('btnDownloadTitle');
   if (btnTitle) {
     btnTitle.textContent = `ดาวน์โหลด ${name} สำหรับ Windows`;
   }
 }
 
-// GitHub Releases API から最新リリースのアセット（.exe）を取得します。
+// Fetch latest release asset (.exe) from GitHub Releases API
 async function fetchLatestReleaseInfo() {
   const metaEl = document.getElementById('downloadMeta');
   const badgeEl = document.getElementById('versionBadge');
@@ -65,7 +65,7 @@ async function fetchLatestReleaseInfo() {
     const release = await response.json();
     const assets = release.assets || [];
 
-    // Windows インストーラーのアセット（.exe）を探します。
+    // Find Windows Installer asset (.exe)
     const exeAsset = assets.find(asset => asset.name.toLowerCase().endsWith('.exe'));
 
     if (exeAsset) {
@@ -89,7 +89,7 @@ async function fetchLatestReleaseInfo() {
     console.warn('Could not retrieve release asset via GitHub API, using fallback:', err);
   }
 
-  // フォールバック用の直接 URL パターン：
+  // Fallback direct URL pattern:
   directDownloadUrl = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
   if (badgeEl) badgeEl.textContent = FALLBACK_VERSION;
   if (metaEl) {
@@ -100,26 +100,26 @@ async function fetchLatestReleaseInfo() {
   }
 }
 
-// ダウンロードボタンのクリックハンドラーを設定します。
+// Setup download button click handler
 function setupDownloadButton() {
   const btn = document.getElementById('btnDirectDownload');
   if (!btn) return;
 
   btn.addEventListener('click', (e) => {
-    // .exe で終わるバイナリの直接 URL がある場合、ページ内から直接ダウンロードを開始します。
+    // If we have a direct binary URL ending with .exe, trigger download directly in-page!
     if (directDownloadUrl && directDownloadUrl.endsWith('.exe')) {
-      e.preventDefault(); // 通常のナビゲーション／ページ移動を停止します。
+      e.preventDefault(); // Stop standard navigation / jumping
       triggerInPageDownload(directDownloadUrl, currentFileName);
     } else {
-      // バイナリの直接 URL がまだ分からない場合、ダウンロードリンクを直接実行します。
+      // If direct binary not known yet, try to trigger download link directly
       showDownloadToast('กำลังเชื่อมต่อการดาวน์โหลด...');
     }
   });
 }
 
-// ページを移動せずにブラウザーのダウンロードを開始します。
+// Trigger browser download without navigating away from the page
 function triggerInPageDownload(url, filename) {
-  // 方法：download 属性を持つ一時的なアンカーを使用します。
+  // Method: Temporary anchor with download attribute
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', filename);
@@ -128,11 +128,11 @@ function triggerInPageDownload(url, filename) {
   link.click();
   document.body.removeChild(link);
 
-  // ユーザー通知トーストを表示します。
+  // Show user notification toast
   showDownloadToast(`เริ่มดาวน์โหลด ${filename} แล้ว กรุณาตรวจสอบที่แถบดาวน์โหลดของเบราว์เซอร์`);
 }
 
-// ページ上にフローティング通知トーストを表示します。
+// Show floating toast notification on the page
 function showDownloadToast(message) {
   const toast = document.getElementById('downloadToast');
   const toastDesc = document.getElementById('toastDesc');

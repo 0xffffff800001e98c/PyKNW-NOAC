@@ -9,15 +9,15 @@
 
 
 
-**Electron + Monaco Editor** で構築された Python 用デスクトップコードエディターです。**Python 3.11 ランタイム**を内蔵しているため、ユーザーは Python を別途インストールせずに、アプリケーションをインストールしてすぐにコードを実行できます。
+**Electron + Monaco Editor** で構築された Windows / Linux 対応の Python 用デスクトップコードエディターです。Windows には Python 3.11.9 と Tcl/Tk が同梱され、Linux ではシステムにインストールされた `python3` を使用します。
 
 ---
 
 ## 主な機能
 
-1. **スタンドアロン Python ランタイム（インストール不要）**
-   * Python 3.11.9（Embeddable Package）を `resources/python` に同梱しています。
-   * 子プロセスから直接コードを実行するため、環境変数やユーザーのシステムにインストールされた Python に依存しません。
+1. **スタンドアロン Python ランタイム（Windows）**
+   * Windows には Python 3.11.9（Embeddable Package）が `resources/python` に同梱されており、Python を別途インストールする必要はありません。
+   * 子プロセスから直接コードを実行します。Linux ではディストリビューションのシステム Python を使用します。
 2. **Tkinter による GUI サポートを内蔵**
    * `tkinter` モジュールと Tcl/Tk 8.6 ランタイムを `resources/python` に同梱しています。
    * 追加コンポーネントをインストールせずに、GUI ウィンドウ、ボタン、入力欄、通知ポップアップを作成できます。
@@ -44,27 +44,6 @@
     * すべてのアイコンに SVG ベクターアイコンを使用した Modern Dark IDE デザインです（絵文字は使用しません）。
 
 ---
-
-
-## 最新の upstream 更新で追加された機能
-
-1. **オフライン IntelliSense・自動補完**
-   * `import tk` または `from tkinter import ...` と入力すると、`tkinter`、`tkinter as tk`、`ttk`、`messagebox`、`filedialog`、`simpledialog`、`colorchooser`、`font`、`scrolledtext` などの Tkinter モジュール、関連ウィジェット、定数を自動で候補表示します。
-   * ウィジェットの型を推測して、関連するメソッドやメンバーを提案します。たとえば `root = tk.Tk()` の後に `root.`、`entry = tk.Entry(...)` の後に `entry.` と入力すると候補が表示されます。
-   * `text=`、`font=`、`bg=`、`fg=`、`command=`、`side=`、`fill=`、`padx=`、`pady=`、`row=`、`column=` など、ウィジェットやレイアウトのオプションを単一行・複数行の呼び出しで補完します。
-2. **タイ語のホバードキュメントとパラメータヒント**
-   * `(` または `,` を入力するとパラメータのシグネチャを表示し、Tkinter のクラスやメソッドにマウスを合わせるとタイ語の使用説明を表示します。
-3. **Tkinter スタータースニペット**
-   * `tkapp` または `tkclass` と入力して Tab/Enter を押すと、Tkinter GUI アプリの基本構造を挿入できます。
-
-
-## Linux 対応
-
-* Linux 向けに **AppImage** パッケージを提供します。Linux では Windows 向けの同梱 Python ランタイムではなく、`python3` からシステムにインストールされた Python を使用します。
-* Tkinter GUI を実行するには、Python 3 とディストリビューションの Tkinter パッケージ（Debian/Ubuntu の場合は `python3-tk` など）をインストールしてください。
-* Windows では、引き続き同梱の Python 3.11.9 と Tcl/Tk を使用します。
-* AppImage をダウンロードし、実行権限を付与してから直接起動してください。
-
 ## プロジェクト構成
 
 ```text

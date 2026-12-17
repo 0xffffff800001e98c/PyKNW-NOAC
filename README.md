@@ -7,15 +7,15 @@
 
 
 
-โปรแกรมแก้ไขโค้ดภาษา Python (Desktop Application) สร้างด้วย **Electron + Monaco Editor** ที่มาพร้อมตัวแปลภาษา **Python 3.11 แบบ Embedded** ในตัว ทำให้ผู้ใช้งานสามารถดาวน์โหลดโปรแกรมไปติดตั้งแล้วรันโค้ดได้ทันที **โดยไม่จำเป็นต้องติดตั้ง Python ลงในเครื่อง**
+โปรแกรมแก้ไขโค้ดภาษา Python (Desktop Application) สร้างด้วย **Electron + Monaco Editor** รองรับทั้ง Windows และ Linux โดย Windows มาพร้อม Python 3.11.9 และ Tcl/Tk ในตัว ส่วน Linux ใช้ Python 3 ที่ติดตั้งในระบบผ่านคำสั่ง `python3`
 
 ---
 
 ##  จุดเด่นและฟีเจอร์หลัก
 
-1. **Standalone No-Install Python Runtime**:
-   * มี Python 3.11.9 (Embeddable Package) ฝังอยู่ในโฟลเดอร์ `resources/python`
-   * สั่งรันโค้ดผ่าน Child Process โดยตรง ไม่พึ่งพา Environment Variables หรือ Python ในเครื่องผู้ใช้
+1. **Standalone No-Install Python Runtime (Windows)**:
+   * Windows มาพร้อม Python 3.11.9 (Embeddable Package) ในโฟลเดอร์ `resources/python` โดยไม่ต้องติดตั้ง Python แยก
+   * สั่งรันโค้ดผ่าน Child Process โดยตรง ส่วน Linux ใช้ Python จากดิสทริบิวชัน
 2. **️ รองรับ GUI ด้วย Tkinter ในตัว (Built-in Tkinter & Tcl/Tk)**:
    * มีโมดูล `tkinter` และรันไทม์ `Tcl/Tk 8.6` ฝังมาพร้อมกับตัวโปรแกรมในโฟลเดอร์ `resources/python`
    * สร้างหน้าต่าง GUI, ปุ่มกด, ช่องป้อนข้อมูล, ป๊อปอัปแจ้งเตือนได้ทันทีโดยไม่ต้องติดตั้งอะไรเพิ่ม
@@ -42,28 +42,6 @@
    * ดีไซน์ระดับ Modern Dark IDE ใช้ไอคอน Vector SVG ทั้งหมด (ไม่มี Emoji)
 
 ---
-
-
-
-## ฟีเจอร์ใหม่จากอัปเดตล่าสุด
-
-1. **Offline IntelliSense & Auto-Complete (ระบบแนะนำโค้ดอัตโนมัติแบบออฟไลน์)**
-   * แนะนำโมดูลและสมาชิกของ Tkinter อัตโนมัติเมื่อพิมพ์ `import tk` หรือ `from tkinter import ...` รวมถึง `tkinter`, `tkinter as tk`, `ttk`, `messagebox`, `filedialog`, `simpledialog`, `colorchooser`, `font`, `scrolledtext` และวิดเจ็ต/ค่าคงที่ที่เกี่ยวข้อง
-   * วิเคราะห์ชนิดวิดเจ็ตเพื่อแนะนำเมธอดและสมาชิกที่เกี่ยวข้อง เช่น `root = tk.Tk()` แล้วพิมพ์ `root.` หรือ `entry = tk.Entry(...)` แล้วพิมพ์ `entry.`
-   * แนะนำพารามิเตอร์และตัวเลือกของวิดเจ็ต/เลย์เอาต์ เช่น `text=`, `font=`, `bg=`, `fg=`, `command=`, `side=`, `fill=`, `padx=`, `pady=`, `row=` และ `column=` ทั้งการเขียนบรรทัดเดียวและหลายบรรทัด
-2. **Thai Hover Documentation & Parameter Hints (คำอธิบายภาษาไทยเมื่อชี้เมาส์และคำใบ้พารามิเตอร์)**
-   * แสดงรูปแบบพารามิเตอร์เมื่อพิมพ์ `(` หรือ `,` และแสดงคำอธิบายภาษาไทยเมื่อเลื่อนเมาส์ไปชี้คลาสหรือเมธอดของ Tkinter
-3. **Tkinter Starter Snippets (โค้ดเริ่มต้น Tkinter แบบรวดเร็ว)**
-   * พิมพ์ `tkapp` หรือ `tkclass` แล้วกด Tab/Enter เพื่อสร้างโครงสร้างเริ่มต้นสำหรับโปรแกรม GUI ด้วย Tkinter
-
-
-## การรองรับ Linux
-
-* มีแพ็กเกจ **AppImage** สำหรับ Linux โดยใช้ Python ที่ติดตั้งอยู่ในระบบผ่านคำสั่ง `python3` แทนการใช้ Python แบบฝังของ Windows
-* ต้องติดตั้ง Python 3 และแพ็กเกจ Tkinter ของดิสทริบิวชัน (เช่น `python3-tk` บน Debian/Ubuntu) ก่อนใช้งาน GUI ด้วย Tkinter
-* บน Windows โปรแกรมยังคงใช้ Python 3.11.9 และ Tcl/Tk ที่รวมมากับตัวโปรแกรม
-* ดาวน์โหลด AppImage แล้วให้สิทธิ์เรียกใช้งาน จากนั้นเปิดไฟล์ได้โดยตรง
-
 ##  โครงสร้างโปรเจกต์
 
 ```text

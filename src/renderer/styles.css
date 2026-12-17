@@ -42,7 +42,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* カスタムフレームレスタイトルバー（VS Code スタイル）            */
+/* Custom Frameless Titlebar (VS Code Style)            */
 /* ==================================================== */
 .custom-titlebar {
   height: 38px;
@@ -52,7 +52,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   padding-left: 10px;
-  -webkit-app-region: drag; /* ウィンドウをドラッグできるようにします。 */
+  -webkit-app-region: drag; /* Allows window dragging */
   z-index: 50;
 }
 
@@ -96,7 +96,7 @@ html, body {
   -webkit-app-region: no-drag;
 }
 
-/* フラットなツールバーボタン（VS Code スタイル） */
+/* Flat Toolbar Buttons (VS Code Style) */
 .tool-btn {
   display: inline-flex;
   align-items: center;
@@ -136,7 +136,7 @@ html, body {
   cursor: default;
 }
 
-/* 実行ボタン（従来のスタイル） */
+/* Solid Run Button (แบบเดิม) */
 .btn-run {
   background: #14532d;
   color: #86efac;
@@ -155,7 +155,7 @@ html, body {
   background: #15803d;
 }
 
-/* 停止ボタン（従来のスタイル） */
+/* Solid Stop Button (แบบเดิม) */
 .btn-stop {
   background: #450a0a;
   color: #fca5a5;
@@ -174,7 +174,7 @@ html, body {
   background: #991b1b;
 }
 
-/* フラットなステップ遅延ボタン */
+/* Flat Step Delay Button */
 .btn-trace {
   background: transparent;
   border: none;
@@ -227,7 +227,7 @@ html, body {
 
 
 
-/* ウィンドウの最小化、最大化、閉じるボタン */
+/* Window Minimize, Maximize, Close Buttons */
 .window-controls {
   display: flex;
   align-items: center;
@@ -259,7 +259,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* メインワークスペースのレイアウト（下部または右側のドックに対応）*/
+/* Main Workspace Layout (Supports Bottom or Right Dock)*/
 /* ==================================================== */
 .workspace {
   flex: 1;
@@ -268,7 +268,7 @@ html, body {
   overflow: hidden;
 }
 
-/* 下部ドックレイアウト */
+/* Bottom Dock Layout */
 .workspace.dock-bottom {
   flex-direction: column;
 }
@@ -293,7 +293,7 @@ html, body {
   border-bottom: 1px solid #141416;
 }
 
-/* 右側ドックレイアウト */
+/* Right Side Dock Layout */
 .workspace.dock-right {
   flex-direction: row;
 }
@@ -330,7 +330,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* コードエディターセクションとマルチタブシステム               */
+/* Code Editor Section & Multi-Tab System               */
 /* ==================================================== */
 .editor-section {
   display: flex;
@@ -339,7 +339,7 @@ html, body {
   background-color: var(--bg-editor);
 }
 
-/* タブバー（VS Code スタイル） */
+/* Tabs Bar (VS Code style) */
 .tabs-header {
   height: 35px;
   background-color: var(--bg-tabs);
@@ -413,7 +413,7 @@ html, body {
   border-top: 2px solid var(--accent-blue);
 }
 
-/* タブのドラッグ＆ドロップによる並べ替え */
+/* Tab Drag and Drop Reordering */
 .code-tab.tab-dragging {
   opacity: 0.5;
   background-color: var(--border-active) !important;
@@ -529,10 +529,67 @@ html, body {
 }
 
 /* ==================================================== */
+/* Tamper Warning Banner & Blocked Run State            */
+/* ==================================================== */
+.tamper-banner {
+  background: #3b0707;
+  border-bottom: 2px solid #ef4444;
+  color: #fecaca;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fadeIn 0.2s ease-out;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.tamper-banner-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: pulse-update 1.5s infinite;
+}
+
+.tamper-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.tamper-title {
+  font-weight: 700;
+  color: #f87171;
+  letter-spacing: 0.2px;
+}
+
+.tamper-desc {
+  font-size: 11.5px;
+  color: #fca5a5;
+  opacity: 0.95;
+}
+
+.code-tab.tampered {
+  border-top: 2px solid #ef4444 !important;
+  color: #fca5a5;
+}
+
+.code-tab.tampered .tab-file-icon {
+  color: #ef4444;
+}
+
+.tool-btn.btn-run.blocked {
+  background: #27272a !important;
+  color: #71717a !important;
+  cursor: not-allowed !important;
+  opacity: 0.65;
+  border: 1px solid #3f3f46 !important;
+}
 
 /* ==================================================== */
-/* ==================================================== */
-/* 実行行のハイライト（ステップトレース）                */
+/* Line Execution Highlight (Step Trace)                */
 /* ==================================================== */
 .current-exec-line {
   background: rgba(234, 179, 8, 0.22) !important;
@@ -572,7 +629,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* 不要なタイ語記号／不可視文字のインジケーター                */
+/* Stray / Invisible Thai Mark Indicator                */
 /* ==================================================== */
 .thai-stray-mark {
   background-color: rgba(239, 68, 68, 0.3) !important;
@@ -607,7 +664,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* コンソール／ターミナルセクション（独立したパネル）          */
+/* Console / Terminal Section (Separate Panel)          */
 /* ==================================================== */
 .output-section {
   background: var(--bg-panel);
@@ -745,7 +802,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* 対話型コンソール入力バー（input() 対応）      */
+/* Interactive Console Input Bar (input() support)      */
 /* ==================================================== */
 .console-input-bar {
   display: flex;
@@ -829,7 +886,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* ステータスバー                                           */
+/* Status Bar                                           */
 /* ==================================================== */
 .statusbar {
   height: 24px;
@@ -854,18 +911,40 @@ html, body {
 }
 
 .status-version {
+  cursor: pointer;
   padding: 1px 5px;
   border-radius: 3px;
+  transition: all 0.15s ease;
   font-family: var(--font-mono);
   font-size: 11px;
 }
 
+.status-version:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-blue);
+}
 
+.status-teacher-badge {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: normal;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
 
-
+.status-teacher-badge:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
 
 /* ==================================================== */
-/* トースト通知                                  */
+/* Toast Notifications                                  */
 /* ==================================================== */
 .toast-container {
   position: fixed;
@@ -924,7 +1003,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* ツールバーの更新ボタンとバッジ                        */
+/* Toolbar Update Button & Badge                        */
 /* ==================================================== */
 .tool-btn.btn-update {
   background: transparent !important;
@@ -960,7 +1039,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* 更新モーダルの背景とカード                         */
+/* Update Modal Backdrop & Card                         */
 /* ==================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1108,7 +1187,7 @@ html, body {
   user-select: text;
 }
 
-/* ダウンロード進行状況セクション */
+/* Download Progress Section */
 .update-progress-section {
   background: #121214;
   border: 1px solid #27272a;
@@ -1197,7 +1276,7 @@ html, body {
 }
 
 /* ==================================================== */
-/* ライトテーマの変数とコンポーネントの上書き       */
+/* Light Theme Variables and Component Overrides       */
 /* ==================================================== */
 [data-theme="light"] {
   --bg-window: #f3f3f3;
@@ -1420,7 +1499,10 @@ html, body {
   color: var(--accent-blue);
 }
 
-[data-theme="light"] 
+[data-theme="light"] .status-teacher-badge:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #000000;
+}
 
 [data-theme="light"] .toast {
   background: #ffffff;
@@ -1447,11 +1529,20 @@ html, body {
   color: #0969da;
 }
 
+[data-theme="light"] .tamper-banner {
+  background: #ffebe9;
+  border-bottom: 2px solid #cf222e;
+  color: #82071e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
 
+[data-theme="light"] .tamper-title {
+  color: #cf222e;
+}
 
-
-
-
+[data-theme="light"] .tamper-desc {
+  color: #a40e26;
+}
 
 [data-theme="light"] .modal-card.update-modal {
   background: #ffffff;
@@ -1568,3 +1659,8 @@ html, body {
   border-color: #cf222e;
 }
 
+[data-theme="light"] .tool-btn.btn-run.blocked {
+  background: #eaeef2 !important;
+  color: #8c959f !important;
+  border-color: #d0d7de !important;
+}

@@ -13,9 +13,9 @@
   </head>
   <body>
     <div class="app-container">
-      <!-- 統合型フレームレスタイトルバー（VS Code スタイル） -->
+      <!-- Integrated Frameless Titlebar (VS Code style) -->
       <header class="custom-titlebar">
-        <!-- 左側：ロゴと操作ツールバー -->
+        <!-- Left: Logo & Action Toolbar -->
         <div class="titlebar-left">
           <div class="brand">
             <img
@@ -106,13 +106,13 @@
           </div>
         </div>
 
-        <!-- 中央：ファイル名を表示しないドラッグ領域 -->
+        <!-- Center: Clean Drag Region (No filename clutter) -->
         <div class="titlebar-center"></div>
 
-        <!-- 右側：実行コントロールとウィンドウ操作 -->
+        <!-- Right: Execution Controls & Window Controls -->
         <div class="titlebar-right">
           <div class="execution-controls">
-            <!-- テーマ切り替えボタン -->
+            <!-- Theme Toggle Button -->
             <button
               id="btnThemeToggle"
               class="tool-btn"
@@ -197,15 +197,15 @@
         </div>
       </header>
 
-      <!-- 動的なドッキングレイアウトに対応したメインワークスペース（エディター＋出力） -->
+      <!-- Main Workspace (Editor + Output) with Dynamic Docking Layout -->
       <main class="workspace dock-bottom" id="workspaceContainer">
-        <!-- エディターセクション -->
+        <!-- Editor Section -->
         <section class="editor-section">
-          <!-- 独立したコードタブバー（エディターの上部） -->
+          <!-- Separate Code Tabs Bar (Above Editor) -->
           <div class="tabs-header">
             <div class="tabs-left">
               <div class="tabs-scroll" id="tabsContainer">
-                <!-- 動的なタブ項目がここに挿入されます。 -->
+                <!-- Dynamic Tab items inserted here -->
               </div>
               <button
                 id="btnNewTab"
@@ -226,7 +226,7 @@
               </button>
             </div>
 
-            <!-- 実行コントロール（タブバーの右側に配置） -->
+            <!-- Execution Controls (Aligned Right in Tabs Bar) -->
             <div class="tabs-actions">
               <button
                 id="btnTraceSpeed"
@@ -247,7 +247,7 @@
                 <span id="traceSpeedLabel">หน่วง: 0.3วิ</span>
               </button>
 
-              <!-- 統合された実行／停止ボタン -->
+              <!-- Merged Run / Stop Button -->
               <button
                 id="btnRunStop"
                 class="tool-btn btn-run"
@@ -267,36 +267,101 @@
             </div>
           </div>
 
-          <!-- Monaco エディターのホスト要素 -->
+          <!-- Monaco Editor Host -->
           <div class="editor-host">
-            <div class="tamper-banner" id="tamperBanner" style="display:none">
-              <div class="tamper-banner-icon">⚠</div>
-              <div class="tamper-banner-content">
-                <span class="tamper-title">ตรวจพบการแก้ไขไฟล์จากโปรแกรมภายนอก</span>
-                <span class="tamper-desc" id="tamperReasonText">ปุ่มรันถูกระงับการใช้งาน</span>
-              </div>
-            </div>
             <div id="editorContainer"></div>
           </div>
         </section>
 
-        <div class="panel-resizer" id="panelResizer" role="separator" aria-orientation="horizontal"></div>
+        <!-- Panel Resizer Handle -->
+        <div class="panel-resizer" id="panelResizer"></div>
 
+        <!-- Console / Terminal Section (Separate from code tabs) -->
         <section class="output-section" id="outputSection">
           <div class="output-header">
             <div class="output-header-left">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#38bdf8"
+                stroke-width="2"
+              >
                 <polyline points="4 17 10 11 4 5"></polyline>
                 <line x1="12" y1="19" x2="20" y2="19"></line>
               </svg>
               <span class="output-header-title">ผลลัพธ์ (Console)</span>
             </div>
+
             <div class="output-header-right">
-              <button id="btnConsoleZoomOut" class="icon-btn" title="ย่อตัวหนังสือ Console">A−</button>
-              <button id="btnConsoleZoomIn" class="icon-btn" title="ขยายตัวหนังสือ Console">A+</button>
-              <button id="btnClear" class="icon-btn" title="ล้างผลลัพธ์">ล้างหน้าจอ</button>
-              <button id="btnToggleLayout" class="icon-btn" title="สลับตำแหน่ง Console">
-                <svg id="dockIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <button
+                id="btnConsoleZoomOut"
+                class="icon-btn"
+                title="ย่อตัวหนังสือ Console (Ctrl + -)"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+              </button>
+              <button
+                id="btnConsoleZoomIn"
+                class="icon-btn"
+                title="ขยายตัวหนังสือ Console (Ctrl + +)"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+              </button>
+              <button id="btnClear" class="icon-btn" title="ล้างผลลัพธ์">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path
+                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                  ></path>
+                </svg>
+                <span>ล้างหน้าจอ</span>
+              </button>
+              <button
+                id="btnToggleLayout"
+                class="icon-btn"
+                title="สลับตำแหน่ง Console (ล่าง / ด้านข้าง)"
+              >
+                <svg
+                  id="dockIcon"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="15" y1="3" x2="15" y2="21"></line>
                 </svg>
@@ -304,17 +369,61 @@
               </button>
             </div>
           </div>
+
           <div class="output-body" id="outputBody">
-            <div class="console-chunk prompt-line">กดปุ่ม [ รัน ] หรือกด F5 / Ctrl+Enter เพื่อสั่งประมวลผลโค้ด</div>
+            <div class="console-chunk prompt-line">
+              กดปุ่ม [ รัน ] หรือกด F5 / Ctrl+Enter เพื่อสั่งประมวลผลโค้ด
+            </div>
           </div>
+
+          <!-- Interactive Console Input Bar (for Python input()) -->
           <form class="console-input-bar" id="consoleInputForm">
-            <div class="console-input-prompt" title="ช่องป้อนข้อมูลอินพุต">›</div>
-            <input type="text" id="consoleInput" class="console-input" placeholder="พิมพ์ข้อมูลเพื่อส่งให้คำสั่ง input() แล้วกด Enter..." disabled autocomplete="off" spellcheck="false" />
-            <button type="submit" id="btnSendInput" class="console-send-btn" title="ส่งข้อมูล (Enter)" disabled>ส่ง</button>
+            <div class="console-input-prompt" title="ช่องป้อนข้อมูลอินพุต">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="consoleInput"
+              class="console-input"
+              placeholder="พิมพ์ข้อมูลเพื่อส่งให้คำสั่ง input() แล้วกด Enter..."
+              disabled
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button
+              type="submit"
+              id="btnSendInput"
+              class="console-send-btn"
+              title="ส่งข้อมูล (Enter)"
+              disabled
+            >
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              <span>ส่ง</span>
+            </button>
           </form>
         </section>
       </main>
 
+      <!-- Footer Status Bar -->
       <footer class="statusbar">
         <div class="status-left">
           <span id="editorCursor">บรรทัด 1, คอลัมน์ 1</span>
@@ -328,14 +437,24 @@
         <div class="status-right">
           <span id="tabCountStatus">เปิดอยู่ 1 แท็บ</span>
           <span class="status-sep">|</span>
-          <span id="appVersionStatus" class="status-version">v1.3.1</span>
+          <span
+            id="appVersionStatus"
+            class="status-version"
+            title="เวอร์ชันแอปพลิเคชัน"
+            >v1.0.0</span
+          >
         </div>
       </footer>
 
-      <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+      <!-- Toast Notification -->
+      <div id="toastContainer" class="toast-container"></div>
+
+
     </div>
 
+    <!-- Monaco loader -->
     <script src="../../node_modules/monaco-editor/min/vs/loader.js"></script>
+    <script src="python-intellisense.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

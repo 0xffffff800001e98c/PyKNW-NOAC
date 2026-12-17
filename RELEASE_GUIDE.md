@@ -1,161 +1,52 @@
-# ขั้นตอนและคำสั่งสำหรับปล่อย Release (Release Pipeline Guide)
+# คู่มือการ Build และเผยแพร่ PyKNW Studio
 
-คู่มือฉบับสมบูรณ์ทีละขั้นตอน สำหรับการพัฒนาโค้ด ปรับปรุงเวอร์ชัน และปล่อยตัวติดตั้ง `.exe` ขึ้นสู่ **GitHub Releases** โดยใช้ **GitHub CLI (`gh`)** สำหรับเผยแพร่ไฟล์ติดตั้งให้ผู้ใช้ดาวน์โหลดและติดตั้งด้วยตนเอง
+คู่มือนี้อธิบายการติดตั้ง dependencies การทดสอบ และการสร้างไฟล์ติดตั้งสำหรับ Windows และ Linux
 
----
+## 1. เตรียมสภาพแวดล้อม
 
-## ภาพรวมวงจรการอัปเดต (Release Lifecycle)
+ต้องติดตั้ง Node.js และ npm ก่อน จากนั้นเปิด Terminal ในโฟลเดอร์โปรเจกต์แล้วรัน:
 
-```text
-1. แก้ไข/เพิ่มฟีเจอร์โค้ด  2. ปรับเลข version ใน package.json  3. Git Commit & Push
-         4. สั่งบิลด์ npm run dist  5. สั่งปล่อย npm run release  6. เสร็จสิ้น!
+```bash
+npm install
 ```
 
----
+## 2. รันโปรแกรมในโหมดพัฒนา
 
-## ขั้นตอนที่ 0: ติดตั้งเครื่องมือ (ทำครั้งแรกเพียงครั้งเดียว)
-
-หากเครื่องคอมพิวเตอร์ของคุณยังไม่เคยติดตั้งหรือล็อกอิน `gh` ให้ทำตามขั้นตอนนี้ก่อน:
-
-1. **ติดตั้ง GitHub CLI ผ่าน PowerShell:**
-
-   ```powershell
-   winget install --id GitHub.cli
-   ```
-
-   _(เมื่อติดตั้งเสร็จ ให้ปิดแล้วเปิดหน้าต่าง PowerShell ใหม่ 1 ครั้ง)_
-
-2. **ล็อกอินเข้าบัญชี GitHub:**
-
-   ```powershell
-   gh auth login
-   ```
-
-   - เลือก: `GitHub.com`
-   - เลือกโปรโตคอล: `HTTPS`
-   - เลือกล็อกอินด้วย Git Credentials: `Yes`
-   - เลือกวิธียืนยันตัวตน: `Login with a web browser`
-   - ระบบจะแสดงโค้ด 8 ตัวอักษร ให้กด `Enter` เพื่อเปิดเบราว์เซอร์ไปวางโค้ดยืนยัน
-
----
-
-## ขั้นตอนการอัปเดตในแต่ละรอบ (ตั้งแต่เริ่มแก้โค้ดจนถึงปล่อย Release)
-
-### 1. ปรับเลขเวอร์ชันใน `package.json`
-
-เปิดไฟล์ `package.json` แล้วเปลี่ยนเลข `"version"` (เช่น `"1.2.4"` -> `"1.2.5"`):
-
-```json
-{
-  "name": "pyknw-studio",
-  "productName": "KNW-Py",
-  "version": "1.2.5",
-  ...
-}
+```bash
+npm start
 ```
 
-_(ระบบจะดึง `version` และ `productName` จากไฟล์นี้ไปใช้ทุกที่อัตโนมัติ ทั้งชื่อไฟล์ `.exe`, แถบ Status Bar, หน้าเว็บ และคำสั่งปล่อย Release)_
+## 3. Build สำหรับ Windows
 
-> **คำแนะนำการตั้งเลขเวอร์ชัน (`MAJOR.MINOR.PATCH`):**
-> - **PATCH** (ตัวท้าย เช่น `1.2.4` -> `1.2.5`): แก้บั๊กเล็กน้อยหรือปรับปรุงประสิทธิภาพ
-> - **MINOR** (ตัวกลาง เช่น `1.2.4` -> `1.3.0`): เพิ่มฟีเจอร์ใหม่โดยยังใช้งานร่วมกับของเดิมได้
-> - **MAJOR** (ตัวหน้า เช่น `1.2.4` -> `2.0.0`): ปรับโครงสร้างใหญ่หรือเปลี่ยนรูปแบบการใช้งานสำคัญ
-
----
-
-### 2. เตรียมเนื้อหาบันทึกการเปลี่ยนแปลง (Release Notes)
-
-แก้ไขไฟล์ `RELEASE_NOTES.md` ในโฟลเดอร์โปรเจกต์เพื่อสรุปรายการที่อัปเดตในเวอร์ชันนั้น
-
----
-
-### 3. บันทึกและส่งโค้ดขึ้น GitHub (Git Workflow)
-
-เปิด PowerShell ในโฟลเดอร์โปรเจกต์ แล้วพิมพ์คำสั่งเรียงตามลำดับ (ดึงเลขเวอร์ชันจาก `package.json` อัตโนมัติ):
-
-```powershell
-# 1. ตรวจสอบดูไฟล์ที่มีการเปลี่ยนแปลง
-git status
-
-# 2. นำไฟล์ทั้งหมดเข้าสู่การเตรียมบันทึก
-git add .
-
-# 3. บันทึกประวัติการเปลี่ยนแปลง (ดึงเลข version จาก package.json อัตโนมัติ)
-$ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
-git commit -m "chore(release): release v$ver"
-
-# 4. ส่งโค้ดขึ้นสู่ GitHub
-git push origin main
+```bash
+npm run dist -- --win
 ```
 
----
+ไฟล์ติดตั้งจะอยู่ในโฟลเดอร์ `dist/` โดย Windows build จะรวม Python 3.11.9 และ Tcl/Tk ที่อยู่ใน `resources/python`
 
-### 4. แพ็กแอปพลิเคชันเป็นไฟล์ `.exe` สำหรับติดตั้ง
+## 4. Build สำหรับ Linux
 
-สั่งบิลด์ตัวติดตั้งด้วยคำสั่ง:
+บน Linux:
 
-```powershell
-npm run dist
+```bash
+npm run dist -- --linux AppImage
 ```
 
-- รอระบบคอมไพล์และแพ็กเกจ (ใช้เวลาประมาณ 1–2 นาที)
-- เมื่อเสร็จสิ้น คุณจะได้ไฟล์ตัวติดตั้งใหม่ในโฟลเดอร์ `dist/` ตามชื่อและเวอร์ชันใน `package.json` เช่น `dist/KNW-Py Setup <version>.exe`
+Linux build ใช้ `python3` จากระบบ ไม่ได้ฝัง Windows Python runtime ไว้ใน AppImage หากต้องการใช้ Tkinter ให้ติดตั้งแพ็กเกจ Tkinter ของดิสทริบิวชันด้วย เช่น `python3-tk` บน Debian/Ubuntu
 
----
+## 5. เผยแพร่ Release ด้วยตนเอง
 
-### 5. สั่งสร้าง Release บน GitHub พร้อมอัปโหลดไฟล์ `.exe` (คำสั่งเดียวจบ!)
+1. อัปเดตเลขเวอร์ชันใน `package.json`
+2. แก้ไข `RELEASE_NOTES.md` ให้ตรงกับการเปลี่ยนแปลงจริง
+3. Build แพลตฟอร์มที่ต้องการ แล้วตรวจสอบไฟล์ใน `dist/`
+4. สร้าง GitHub Release และแนบไฟล์ติดตั้งด้วยตนเอง
 
-รันคำสั่งลัดที่เตรียมไว้ใน `package.json`:
+**หมายเหตุ:** แอปไม่มีระบบตรวจสอบ ดาวน์โหลด หรือติดตั้งอัปเดตอัตโนมัติ ผู้ใช้ต้องดาวน์โหลด Release ใหม่และติดตั้งด้วยตนเอง
 
-```powershell
-npm run release
-```
+## 6. ตรวจสอบก่อนเผยแพร่
 
-> **สิ่งที่ `npm run release` ([`scripts/release.js`](scripts/release.js)) ทำให้โดยอัตโนมัติ:**
-> - อ่านค่า `version` และ `productName` จาก `package.json` (เช่น `1.2.4` และ `KNW-Py`)
-> - ตรวจสอบว่ามีไฟล์ตัวติดตั้ง `dist/<productName> Setup <version>.exe` อยู่จริงหรือไม่ หากยังไม่บิลด์จะแจ้งเตือนและหยุดให้ทันที
-> - อ่านรายละเอียดการอัปเดตจาก `RELEASE_NOTES.md` (หากไม่มีไฟล์นี้ ระบบจะใช้ `--generate-notes` สร้างจากประวัติ Commit ให้แทน)
-> - สร้าง Git Tag `v<version>` พร้อมตั้งชื่อ Release ว่า `<productName> v<version>` และอัปโหลดไฟล์ `.exe` ขึ้น GitHub Releases ในขั้นตอนเดียว
-
-**การทดสอบคำสั่งก่อนปล่อยจริง (Dry Run):**
-หากต้องการตรวจเช็กว่าสคริปต์จะสร้าง Tag, ชื่อไฟล์ และคำสั่งถูกต้องหรือไม่โดยยังไม่ยิงขึ้น GitHub จริง ให้รัน:
-```powershell
-npm run release -- --dry-run
-```
-
----
-
-## สรุปคำสั่งแบบด่วน (Fast-Track Cheat Sheet)
-
-สำหรับการอัปเดตรอบถัดไป แค่แก้เลข `version` ใน `package.json` และอัปเดต `RELEASE_NOTES.md` แล้วคัดลอกชุดคำสั่งนี้ไปรันได้ทันทีทุกเวอร์ชัน:
-
-```powershell
-# 1. บันทึกและส่งโค้ดขึ้น GitHub
-git add .
-$ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
-git commit -m "chore(release): release v$ver"
-git push origin main
-
-# 2. แพ็กตัวติดตั้ง .exe
-npm run dist
-
-# 3. ปล่อย Release ขึ้น GitHub (อ่านเวอร์ชันจาก package.json อัตโนมัติ)
-npm run release
-```
-
----
-
-## การตรวจสอบผลลัพธ์หลังปล่อย Release
-
-1. **ตรวจสอบบนหน้าเว็บ GitHub:** เข้าไปที่ `https://github.com/nawa-dev/PyKNW/releases` จะพบ Release เวอร์ชันล่าสุด มีหัวข้อ, รายละเอียด และไฟล์ `.exe` อยู่ในส่วน **Assets** เรียบร้อย
-2. **ทดสอบการติดตั้งด้วยตนเอง:** ดาวน์โหลดไฟล์ `.exe` จากส่วน Assets ของ GitHub Release แล้วติดตั้งเวอร์ชันใหม่ด้วยตนเอง
-
----
-
-## การแก้ไขปัญหาที่พบบ่อย (Troubleshooting)
-
-| อาการที่พบ | สาเหตุ | วิธีแก้ไข |
-| --- | --- | --- |
-| `already exists` / Tag ซ้ำ | เคยปล่อย Release เวอร์ชันนี้ขึ้น GitHub ไปแล้ว | เพิ่มเลข `version` ใน `package.json` (เช่น `1.2.4` -> `1.2.5`) หรือไปลบ Release/Tag เดิมบนหน้าเว็บ GitHub ก่อน |
-| แจ้งเตือนไม่พบ `gh` หรือสิทธิ์ไม่ผ่าน | ยังไม่ได้ติดตั้ง GitHub CLI หรือยังไม่ได้ล็อกอิน | ทำตาม **ขั้นตอนที่ 0** (`winget install --id GitHub.cli` และ `gh auth login`) |
-| ไฟล์อัปโหลดค้างหรือบิลด์ไม่ผ่าน (`EBUSY`) | เปิดโปรแกรม `KNW-Py` หรือตัวติดตั้งจาก `dist/` ค้างไว้ระหว่างบิลด์ | ปิดโปรแกรม `KNW-Py` ที่รันอยู่ทั้งหมด แล้วรัน `npm run dist` ใหม่อีกครั้ง |
+- ทดสอบเปิดไฟล์ `.py` และ `.pyknw`
+- ทดสอบบันทึกไฟล์และเปิดไฟล์ที่แก้ไขจาก text editor ภายนอก
+- ทดสอบรันโค้ด Python และคำสั่ง `input()`
+- ทดสอบ Tkinter บนแพลตฟอร์มที่รองรับ
+- ตรวจสอบว่า AppImage เปิดได้บน Linux และ Windows installer เปิดได้บน Windows

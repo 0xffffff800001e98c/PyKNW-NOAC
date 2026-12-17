@@ -9,15 +9,15 @@
 
 
 
-A Python code editor desktop application built with **Electron + Monaco Editor**, bundled with an embedded **Python 3.11 runtime**. Users can install the application and run Python code immediately, without installing Python separately.
+A Python code editor desktop application built with **Electron + Monaco Editor** for Windows and Linux. Windows includes Python 3.11.9 and Tcl/Tk; Linux uses the system-installed `python3` runtime.
 
 ---
 
 ## Main Features
 
-1. **Standalone Python Runtime (No Installation Required)**
-   * Python 3.11.9 (Embeddable Package) is included in `resources/python`.
-   * Code runs directly through a child process and does not depend on environment variables or the user's system Python installation.
+1. **Standalone Python Runtime (Windows)**
+   * Windows includes Python 3.11.9 (Embeddable Package) in `resources/python`, so Python does not need to be installed separately.
+   * Code runs directly through a child process. Linux uses the distribution's system Python installation.
 2. **Built-in GUI Support with Tkinter**
    * The `tkinter` module and Tcl/Tk 8.6 runtime are bundled in `resources/python`.
    * Create GUI windows, buttons, input fields, and alert pop-ups without installing additional components.
@@ -44,27 +44,6 @@ A Python code editor desktop application built with **Electron + Monaco Editor**
     * A Modern Dark IDE design using vector SVG icons throughout (no Emoji).
 
 ---
-
-
-## New Features in the Latest Upstream Update
-
-1. **Offline IntelliSense & Auto-Complete**
-   * Automatically suggests Tkinter modules and members when typing `import tk` or `from tkinter import ...`, including `tkinter`, `tkinter as tk`, `ttk`, `messagebox`, `filedialog`, `simpledialog`, `colorchooser`, `font`, `scrolledtext`, and related widgets/constants.
-   * Uses widget type inference to suggest relevant methods and members. For example, type `root.` after `root = tk.Tk()` or `entry.` after `entry = tk.Entry(...)`.
-   * Suggests widget and layout options such as `text=`, `font=`, `bg=`, `fg=`, `command=`, `side=`, `fill=`, `padx=`, `pady=`, `row=`, and `column=` across single-line and multi-line calls.
-2. **Thai Hover Documentation & Parameter Hints**
-   * Shows function parameter signatures when typing `(` or `,`, and displays Thai usage explanations when hovering over Tkinter classes and methods.
-3. **Tkinter Starter Snippets**
-   * Type `tkapp` or `tkclass`, then press Tab/Enter to insert a starter structure for a Tkinter GUI application.
-
-
-## Linux Support
-
-* A Linux **AppImage** package is available. Linux runs the system-installed Python interpreter through `python3` instead of using the Windows-embedded Python runtime.
-* Install Python 3 and your distribution's Tkinter package (for example, `python3-tk` on Debian/Ubuntu) before running Tkinter GUI applications.
-* On Windows, the application continues to use the bundled Python 3.11.9 runtime and Tcl/Tk.
-* Download the AppImage, mark it as executable, and launch it directly.
-
 ## Project Structure
 
 ```text

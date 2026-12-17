@@ -9,15 +9,15 @@
 
 
 
-Desktopová aplikace pro editaci kódu v Pythonu vytvořená pomocí **Electron + Monaco Editor**. Obsahuje vestavěné běhové prostředí **Python 3.11**, takže uživatelé mohou aplikaci nainstalovat a ihned spouštět kód Pythonu, aniž by museli Python instalovat samostatně.
+Desktopová aplikace pro editaci kódu v Pythonu vytvořená pomocí **Electron + Monaco Editor** pro Windows a Linux. Windows obsahuje Python 3.11.9 a Tcl/Tk; Linux používá systémově nainstalovaný `python3`.
 
 ---
 
 ## Hlavní funkce
 
-1. **Samostatné běhové prostředí Pythonu (bez nutnosti instalace)**
-   * Python 3.11.9 (Embeddable Package) je součástí složky `resources/python`.
-   * Kód se spouští přímo v podřízeném procesu a není závislý na proměnných prostředí ani na systémové instalaci Pythonu uživatele.
+1. **Samostatné běhové prostředí Pythonu (Windows)**
+   * Windows obsahuje Python 3.11.9 (Embeddable Package) ve složce `resources/python`, takže není nutné instalovat Python samostatně.
+   * Kód se spouští přímo v podřízeném procesu. Linux používá systémovou instalaci Pythonu dané distribuce.
 2. **Vestavěná podpora GUI pomocí Tkinteru**
    * Modul `tkinter` a běhové prostředí Tcl/Tk 8.6 jsou přibaleny v `resources/python`.
    * Bez instalace dalších komponent lze vytvářet okna GUI, tlačítka, vstupní pole a vyskakovací upozornění.
@@ -44,27 +44,6 @@ Desktopová aplikace pro editaci kódu v Pythonu vytvořená pomocí **Electron 
     * Design Modern Dark IDE používá výhradně vektorové ikony SVG (bez emoji).
 
 ---
-
-
-## Nové funkce z nejnovější aktualizace upstreamu
-
-1. **Offline IntelliSense a automatické doplňování**
-   * Při psaní `import tk` nebo `from tkinter import ...` automaticky nabízí moduly a členy Tkinteru, včetně `tkinter`, `tkinter as tk`, `ttk`, `messagebox`, `filedialog`, `simpledialog`, `colorchooser`, `font`, `scrolledtext` a souvisejících widgetů a konstant.
-   * Podle typu widgetu nabízí odpovídající metody a členy. Například po `root = tk.Tk()` nabídne doplnění pro `root.` a po `entry = tk.Entry(...)` pro `entry.`.
-   * Nabízí parametry widgetů a rozvržení, například `text=`, `font=`, `bg=`, `fg=`, `command=`, `side=`, `fill=`, `padx=`, `pady=`, `row=` a `column=`, a to v jednořádkových i víceřádkových voláních.
-2. **Thajská dokumentace při najetí myší a nápověda parametrů**
-   * Při psaní `(` nebo `,` zobrazuje signatury parametrů a při najetí na třídy či metody Tkinteru ukazuje thajské vysvětlení jejich použití.
-3. **Startovací úryvky Tkinteru**
-   * Zadejte `tkapp` nebo `tkclass` a stiskněte Tab/Enter pro vložení základní struktury aplikace GUI v Tkinteru.
-
-
-## Podpora Linuxu
-
-* Pro Linux je k dispozici balíček **AppImage**. Linux používá systémový Python dostupný přes `python3`, nikoli Python runtime zabudovaný pro Windows.
-* Pro spouštění GUI aplikací Tkinter nainstalujte Python 3 a balíček Tkinter vaší distribuce (například `python3-tk` v Debianu/Ubuntu).
-* Ve Windows aplikace nadále používá přibalený Python 3.11.9 a Tcl/Tk.
-* Stáhněte AppImage, nastavte mu oprávnění ke spuštění a spusťte jej přímo.
-
 ## Struktura projektu
 
 ```text
